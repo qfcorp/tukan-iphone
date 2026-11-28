@@ -22,5 +22,5 @@
     "usuario": "revisor.google@tukanec.com",
     "clave": ""
   },
-  "esperar": "PENDIENTE: crear la app en App Store Connect (bundle id com.tukansoftware.tuconsultorio), subir la compilacion a TestFlight, sacar las capturas y grabar el video; despues quitar este campo \"esperar\""
+  "esperar": "instalar en el servidor la revision de iPhone (sin precios de Tukan) y crear la cuenta del revisor; despues quitar este campo"
 }
