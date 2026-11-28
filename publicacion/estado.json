@@ -92,5 +92,14 @@
   },
   "jdlogistica": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/jdlogistica)"
+  },
+  "tuconsultorio": {
+    "pendiente": "en espera: PENDIENTE: crear la app en App Store Connect (bundle id com.tukansoftware.tuconsultorio), subir la compilacion a TestFlight, sacar las capturas y grabar el video; despues quitar este campo \"esperar\""
+  },
+  "tugym": {
+    "pendiente": "en espera: PENDIENTE: crear la app en App Store Connect (bundle id com.tukansoftware.tugym), subir la compilacion a TestFlight, sacar las capturas y grabar el video; despues quitar este campo \"esperar\""
+  },
+  "tucondominio": {
+    "pendiente": "en espera: PENDIENTE: crear la app en App Store Connect (bundle id com.tukansoftware.tucondominio), subir la compilacion a TestFlight, sacar las capturas y grabar el video; despues quitar este campo \"esperar\""
   }
 }

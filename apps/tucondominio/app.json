@@ -1,0 +1,15 @@
+{
+  "nombre": "TuCondominio",
+  "nombre_corto": "TuCondominio",
+  "producto": "TuCondominio",
+  "bundle_id": "com.tukansoftware.tucondominio",
+  "url": "https://tucondominio.tukanec.com/?r=inicio&app=ios",
+  "color_fondo": "#0F766E",
+  "version": "1.0.0",
+  "compilacion": "1",
+  "permisos": {
+    "camara": "Para leer códigos QR de visitantes y adjuntar fotos a los registros.",
+    "fotos": "Para adjuntar fotos y documentos.",
+    "ubicacion": "Para marcar los puntos de control de las rondas del guardia."
+  }
+}

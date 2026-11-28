@@ -21,7 +21,10 @@
     "qferp",
     "qfflota",
     "jdentregas",
-    "jdlogistica"
+    "jdlogistica",
+    "tuconsultorio",
+    "tugym",
+    "tucondominio"
   ],
   "por_tanda": 3,
   "pausada": false,

@@ -1,6 +1,6 @@
 # Bloc de notas — Tukán iPhone (qfcorp/tukan-iphone)
 
-Última actualización: 25 nov 2026
+Última actualización: 28 nov 2026
 
 ## Plan
 
@@ -57,6 +57,20 @@
      **Falta** (para igualar a Android): licencia del Panel Tukán Central, control remoto (Tuner), overlays, retorno de audio,
      grabación, NDI, HEVC y bitrate adaptable. La cámara real solo se puede probar en un iPhone (TestFlight).
 7. ⏳ Actualizar manuales y presentaciones de cada programa con «Disponible en iPhone».
+
+## TuConsultorio, TuGym y TuCondominio (28 nov 2026): fichas listas, SIN enviar
+
+Programas nuevos de la familia Tukán (repos qfcorp/tuconsultorio, tugym, tucondominio). Quedaron **listas para la App Store pero en espera**: no se envió nada a Apple.
+- `apps/<app>/app.json` (+ `icono.png`), `publicacion/fichas/<app>.json` con **`"esperar"`**, carpeta vacía `publicacion/capturas/<app>/` y al final de `publicacion/cola.json`
+  (la cola las salta: «en espera», sin pausar). `estado.json` las marca «pendiente».
+- Direcciones `https://<app>.tukanec.com/?r=inicio&app=ios`; colores `#4F46E5` (TuConsultorio), `#65A30D` (TuGym), `#0F766E` (TuCondominio): los de `public/manifest.json` de cada programa.
+- Textos, notas del revisor y privacidad: `appstore/TEXTOS_TUCONSULTORIO_TUGYM_TUCONDOMINIO.md`. Sin precios ni códigos de activación (regla 3.1.1). Cuenta del revisor `revisor.google@tukanec.com`, clave en el secreto `REVISOR_CLAVE`.
+- Privacidad igual que las otras apps (vinculados, sin seguimiento, solo Funcionalidad de la app) más Salud (TuConsultorio y TuGym), Ubicación precisa (TuCondominio, solo rondas) y dirección/dinero donde corresponde.
+- **PENDIENTE (Dimitry):** registrar el App ID y crear la app en App Store Connect (pasos para copiar y pegar en el archivo de textos): nombres `TuConsultorio`, `TuGym`, `TuCondominio`, ids `com.tukansoftware.tuconsultorio`, `com.tukansoftware.tugym`, `com.tukansoftware.tucondominio`.
+  Después subir a TestFlight con `app=tuconsultorio,tugym,tucondominio` (**no** `todas`: fallaría en las apps que no existen aún en App Store Connect).
+  Faltan también **3 fotos por dentro y el video** de cada una (hoy 0 en `publicacion/capturas/<app>/`). Al tenerlo todo, borrar `"esperar"` de la ficha.
+- Ojo: al subir `apps/**` el workflow «Compilar y probar» prueba las tres en el simulador; si los sitios aún no están instalados en el servidor, esa prueba fallará (no es culpa del cascarón).
+  Y «Capturas App Store» con `todas` también toma estas tres (solo sacaría la pantalla de entrar: no sirve para Apple; usar fotos reales).
 
 ## TuBroadcast iPhone Pro (23 nov 2026, rama `tubroadcast-ios-pro`)
 
@@ -168,6 +182,8 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 - Apple Developer: **$99 al año** (lo paga Dimitry).
 
 ## Historial
+
+- 28 nov 2026: agregadas **TuConsultorio, TuGym y TuCondominio** (25 apps en total): `app.json`, ícono, ficha con `esperar`, textos y pasos para App Store Connect. Sin enviar.
 
 - 27 nov 2026: **TuBroadcast 1.0.1** tras el rechazo de Apple (3.1.1 y 2.1(b)) de la 1.0.0 build 12: se quitó por completo la
   activación con código en iPhone (solo In-App Purchase), se ignoran/borran tokens viejos y la ficha (`notas_revisor`) ya no habla

@@ -1,0 +1,14 @@
+{
+  "nombre": "TuGym",
+  "nombre_corto": "TuGym",
+  "producto": "TuGym",
+  "bundle_id": "com.tukansoftware.tugym",
+  "url": "https://tugym.tukanec.com/?r=inicio&app=ios",
+  "color_fondo": "#65A30D",
+  "version": "1.0.0",
+  "compilacion": "1",
+  "permisos": {
+    "camara": "Para tomar fotos, leer códigos QR y adjuntarlos a los registros.",
+    "fotos": "Para adjuntar fotos y documentos."
+  }
+}
