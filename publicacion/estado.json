@@ -102,7 +102,10 @@
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/jdlogistica)"
   },
   "tuconsultorio": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuconsultorio)"
+    "estado": "enviada",
+    "fecha": "2026-11-29 18:31 UTC",
+    "version_id": "6bbb6dff-47d6-45b6-8a3a-7d7a80e50742",
+    "envio_id": "6928e445-542b-4d9c-81e7-7c0dea78b488"
   },
   "tugym": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tugym)"
@@ -111,6 +114,7 @@
     "estado": "enviada",
     "fecha": "2026-11-29 18:27 UTC",
     "version_id": "e7a38c22-5c12-48c8-8349-f0eeba73649c",
-    "envio_id": "c6985258-8060-43f3-8696-f89fbc4ac9ae"
+    "envio_id": "c6985258-8060-43f3-8696-f89fbc4ac9ae",
+    "apple": "WAITING_FOR_REVIEW"
   }
 }
