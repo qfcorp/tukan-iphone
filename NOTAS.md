@@ -78,7 +78,10 @@ Módulo para **todas** las apps: `herramientas/marketing_app_store.py` + `.githu
 - **Falta (Dimitry):** crear el secreto `QF_MARKETING_TOKEN` (mismo valor en el panel de qfproducciones.com) y decir sí a
   los borradores. Apple marcó como obsoletos `appEventScreenshots`/`appScreenshotSets` (nueva App Asset Library): siguen
   funcionando; si Apple los apaga, migrar.
-- Pruebas: `python3 herramientas/pruebas/probar_marketing.py` (API de Apple y panel falsos; corren en cada PR).
+- Pruebas: `python3 herramientas/pruebas/probar_marketing.py` (129 bien; API de Apple y panel falsos; corren en cada PR).
+- ✅ 29 nov: **modo seco real** contra Apple (run 46287016724): 25 apps, 0 errores, cero escrituras. Leyó bien la versión a la
+  venta (1.0.0) de las 3 apps, sus textos es-MX, los países (147-148), los eventos y páginas que ya hay (ninguno) y las
+  palabras clave de la ficha (todas las de los borradores existen). Fuente remota saltada: falta `QF_MARKETING_TOKEN`.
   `.gitignore` ahora ignora solo `/pruebas/` de la raíz, para que `herramientas/pruebas/` sí se suba.
 
 ## TuConsultorio, TuGym y TuCondominio (28 nov 2026): fichas listas, SIN enviar
