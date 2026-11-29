@@ -571,7 +571,9 @@ class Trabajo:
         if not solo_fechas:
             attrs.update({"referenceName": referencia(ev), "badge": ev["badge"],
                           "deepLink": ev.get("enlace") or None, "primaryLocale": IDIOMA,
-                          "purpose": ev.get("proposito") or "APPROPRIATE_FOR_ALL_USERS"})
+                          "purpose": ev.get("proposito") or "APPROPRIATE_FOR_ALL_USERS",
+                          # Apple lo exige para mandar el evento a revision (29 nov 2026: ENTITY_ERROR.ATTRIBUTE.REQUIRED)
+                          "purchaseRequirement": ev.get("requisito_compra") or "NO_COST_ASSOCIATED"})
         return attrs
 
     def textos_evento(self, ev):
@@ -684,6 +686,9 @@ class Trabajo:
 
         # Ya existe en Apple
         cambia_textos = est.get("huella_textos") != h_textos
+        # Borradores creados antes del arreglo de purchaseRequirement (29 nov): se actualizan para poder enviarlos
+        if estado_apple in EDITABLE_EVENTO and not apple["attributes"].get("purchaseRequirement"):
+            cambia_textos = True
         cambia_fechas = est.get("huella_fechas") != h_fechas
         mensaje = []
         nuevo_estado = estado_apple
