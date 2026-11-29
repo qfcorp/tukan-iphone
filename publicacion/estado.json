@@ -28,7 +28,8 @@
     "estado": "enviada",
     "fecha": "2026-11-29 00:37 UTC",
     "version_id": "27cbc5fb-f2e7-4cf2-ae7a-459b0beeb446",
-    "envio_id": "b9eda6c2-e5f9-4a50-9061-ddeef14a8e3f"
+    "envio_id": "b9eda6c2-e5f9-4a50-9061-ddeef14a8e3f",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tuflota": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuflota)"
@@ -97,12 +98,12 @@
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/jdlogistica)"
   },
   "tuconsultorio": {
-    "pendiente": "en espera: PENDIENTE: crear la app en App Store Connect (bundle id com.tukansoftware.tuconsultorio), subir la compilacion a TestFlight, sacar las capturas y grabar el video; despues quitar este campo \"esperar\""
+    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuconsultorio)"
   },
   "tugym": {
-    "pendiente": "en espera: PENDIENTE: crear la app en App Store Connect (bundle id com.tukansoftware.tugym), subir la compilacion a TestFlight, sacar las capturas y grabar el video; despues quitar este campo \"esperar\""
+    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tugym)"
   },
   "tucondominio": {
-    "pendiente": "en espera: PENDIENTE: crear la app en App Store Connect (bundle id com.tukansoftware.tucondominio), subir la compilacion a TestFlight, sacar las capturas y grabar el video; despues quitar este campo \"esperar\""
+    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tucondominio)"
   }
 }
