@@ -1,0 +1,36 @@
+{
+  "eventos": {
+    "qfd-recta-final-2026": {
+      "apple_id": "6840671955",
+      "origen": "local",
+      "creado": "2026-11-29T17:05:06Z",
+      "loc_id": "4c7bf5de-c2b0-494b-9abb-688e3bb8c432",
+      "medios": {
+        "EVENT_CARD": "e7bc0da0438166a49111870d752997fc",
+        "EVENT_DETAILS_PAGE": "fda183787a51bae5c5cba37222f9218f"
+      },
+      "huella_textos": "bf0c3366a61dd00a",
+      "huella_fechas": "59181283cc2a3592",
+      "apple_estado": "DRAFT"
+    }
+  },
+  "paginas": {
+    "qfd-goles": {
+      "apple_id": "8ca35558-27e2-442c-a00d-234c44271436",
+      "origen": "local",
+      "creado": "2026-11-29T17:05:21Z",
+      "huella": "f893b177278100c3",
+      "huella_capturas": "56ff754887aa852a",
+      "version_id": "4a353b39-adf1-4208-ac46-e7b3532b7a69",
+      "loc_id": "c384ca76-600c-43a2-adbc-cf4c513ca093",
+      "enviado": "2026-11-29T17:05:37Z"
+    }
+  },
+  "texto_promocional": {
+    "huella": "2e3dbcc372b9b566",
+    "fecha": "2026-11-29T17:05:05Z"
+  },
+  "app": "qfdeportes",
+  "apple_app_id": "6834634456",
+  "fecha": "2026-11-29T17:05:37Z"
+}

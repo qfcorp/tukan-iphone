@@ -1,0 +1,36 @@
+{
+  "eventos": {
+    "tvo-juvenil-sdq-dic": {
+      "apple_id": "6840671946",
+      "origen": "local",
+      "creado": "2026-11-29T17:05:39Z",
+      "loc_id": "b5dede23-52dc-4fc8-9092-4f8b65579131",
+      "medios": {
+        "EVENT_CARD": "33e1bb3e8297e04070070890cbc294b7",
+        "EVENT_DETAILS_PAGE": "49ce341c40c7ec743ed0b3ae7179e61f"
+      },
+      "huella_textos": "4cca060f5aea4097",
+      "huella_fechas": "cd5f3c5c75ab003d",
+      "apple_estado": "DRAFT"
+    }
+  },
+  "paginas": {
+    "tvo-arbitros": {
+      "apple_id": "045c51e0-9e8e-4763-a23f-d73017829b82",
+      "origen": "local",
+      "creado": "2026-11-29T17:05:52Z",
+      "huella": "c63c10108c63bda8",
+      "huella_capturas": "c22c27354674297d",
+      "version_id": "7f7b8b74-59e8-4099-ab45-7ddd5ac7bebb",
+      "loc_id": "f767472b-9807-4b07-ad6a-e261fd0fd393",
+      "enviado": "2026-11-29T17:06:08Z"
+    }
+  },
+  "texto_promocional": {
+    "huella": "2189afc779a2f405",
+    "fecha": "2026-11-29T17:05:38Z"
+  },
+  "app": "tuvocalia",
+  "apple_app_id": "6834636066",
+  "fecha": "2026-11-29T17:06:08Z"
+}

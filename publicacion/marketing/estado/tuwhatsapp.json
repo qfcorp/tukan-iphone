@@ -1,0 +1,36 @@
+{
+  "eventos": {
+    "tme-chatbots-dic": {
+      "apple_id": "6840672188",
+      "origen": "local",
+      "creado": "2026-11-29T17:06:11Z",
+      "loc_id": "6d3400a9-1ecd-4add-9059-0eaf31465c76",
+      "medios": {
+        "EVENT_CARD": "12ecbd193a0c1b99db42993804faa990",
+        "EVENT_DETAILS_PAGE": "26977e9bb56e881012749a69ddb32ac3"
+      },
+      "huella_textos": "e030841a9298a7ac",
+      "huella_fechas": "2611f1125292b19a",
+      "apple_estado": "DRAFT"
+    }
+  },
+  "paginas": {
+    "tme-ventas": {
+      "apple_id": "afff117f-e5a3-45d6-8837-0e8d48a8c05f",
+      "origen": "local",
+      "creado": "2026-11-29T17:06:23Z",
+      "huella": "061a1e630340099c",
+      "huella_capturas": "9d7a123fed448db9",
+      "version_id": "cda66694-5583-4075-a59f-49ea19e699be",
+      "loc_id": "d98a8824-276b-4194-a8b7-0cc03ffa88c5",
+      "enviado": "2026-11-29T17:06:37Z"
+    }
+  },
+  "texto_promocional": {
+    "huella": "77947503003a6c94",
+    "fecha": "2026-11-29T17:06:10Z"
+  },
+  "app": "tuwhatsapp",
+  "apple_app_id": "6834636244",
+  "fecha": "2026-11-29T17:06:37Z"
+}
