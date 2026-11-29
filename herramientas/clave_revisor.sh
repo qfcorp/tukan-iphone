@@ -56,6 +56,18 @@ if [ "${#C}" -lt 8 ]; then
   echo "La clave debe tener 8 caracteres o mas. No se cambio nada."
   exit 1
 fi
+# (29 nov 2026) Se pide dos veces: el 28 nov ninguna app entro porque la clave quedo escrita distinta
+C2=""
+IFS= read -r -s -p "Repite la clave: " C2 < "$TTY" || true
+echo
+if [ "$C" != "$C2" ]; then
+  echo "Las dos claves no son iguales. No se cambio nada. Vuelve a correrlo."
+  exit 1
+fi
+unset C2
+# Pista sin mostrar la clave: largo, primera y ultima letra, y aviso de espacios
+ESP=""; case "$C" in *" "*) ESP=" (OJO: tiene espacios)";; esac
+echo "Clave de ${#C} caracteres, empieza con '${C:0:1}' y termina con '${C: -1}'${ESP}."
 export REVISOR_CLAVE="$C"
 
 # Quita la clave (y tildes) de cualquier texto antes de mostrarlo
