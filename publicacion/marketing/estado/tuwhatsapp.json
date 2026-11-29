@@ -9,9 +9,10 @@
         "EVENT_CARD": "12ecbd193a0c1b99db42993804faa990",
         "EVENT_DETAILS_PAGE": "26977e9bb56e881012749a69ddb32ac3"
       },
-      "huella_textos": "e030841a9298a7ac",
+      "huella_textos": "faffdf9940d0680f",
       "huella_fechas": "2611f1125292b19a",
-      "apple_estado": "DRAFT"
+      "apple_estado": "DRAFT",
+      "enviado": "2026-11-29T17:14:24Z"
     }
   },
   "paginas": {
@@ -32,5 +33,5 @@
   },
   "app": "tuwhatsapp",
   "apple_app_id": "6834636244",
-  "fecha": "2026-11-29T17:10:23Z"
+  "fecha": "2026-11-29T17:14:24Z"
 }

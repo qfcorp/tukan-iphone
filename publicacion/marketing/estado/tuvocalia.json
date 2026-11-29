@@ -9,9 +9,10 @@
         "EVENT_CARD": "33e1bb3e8297e04070070890cbc294b7",
         "EVENT_DETAILS_PAGE": "49ce341c40c7ec743ed0b3ae7179e61f"
       },
-      "huella_textos": "4cca060f5aea4097",
+      "huella_textos": "2ee3a9ba82e53fc4",
       "huella_fechas": "cd5f3c5c75ab003d",
-      "apple_estado": "DRAFT"
+      "apple_estado": "DRAFT",
+      "enviado": "2026-11-29T17:14:16Z"
     }
   },
   "paginas": {
@@ -32,5 +33,5 @@
   },
   "app": "tuvocalia",
   "apple_app_id": "6834636066",
-  "fecha": "2026-11-29T17:10:16Z"
+  "fecha": "2026-11-29T17:14:16Z"
 }
