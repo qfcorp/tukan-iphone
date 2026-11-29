@@ -54,7 +54,8 @@
     "estado": "enviada",
     "fecha": "2026-11-29 18:22 UTC",
     "version_id": "be671995-0b82-4839-ba38-7a9e17005d2c",
-    "envio_id": "298b809d-bffb-4c0d-87c9-80f9c7fb79e5"
+    "envio_id": "298b809d-bffb-4c0d-87c9-80f9c7fb79e5",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tuguarderia": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuguarderia)"
@@ -107,6 +108,9 @@
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tugym)"
   },
   "tucondominio": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tucondominio)"
+    "estado": "enviada",
+    "fecha": "2026-11-29 18:27 UTC",
+    "version_id": "e7a38c22-5c12-48c8-8349-f0eeba73649c",
+    "envio_id": "c6985258-8060-43f3-8696-f89fbc4ac9ae"
   }
 }
