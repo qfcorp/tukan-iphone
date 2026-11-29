@@ -61,7 +61,10 @@
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuguarderia)"
   },
   "tulavadora": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tulavadora)"
+    "estado": "enviada",
+    "fecha": "2026-11-29 18:50 UTC",
+    "version_id": "ea16304f-0fa7-4368-bbae-e03c1413a18c",
+    "envio_id": "8c591b93-2155-4fca-bcc0-5ad04c6fe559"
   },
   "tumecanica": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tumecanica)"
@@ -73,7 +76,10 @@
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuplanner)"
   },
   "tuhospedaje": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuhospedaje)"
+    "estado": "enviada",
+    "fecha": "2026-11-29 18:50 UTC",
+    "version_id": "d930573d-4cfc-4436-b00b-80514627711e",
+    "envio_id": "cc245358-78b5-4bc1-83d4-6ef1ca7d4ff0"
   },
   "tuvocalia": {
     "estado": "aprobada",
@@ -112,7 +118,8 @@
     "estado": "enviada",
     "fecha": "2026-11-29 18:43 UTC",
     "version_id": "7aa0449f-5ca1-487c-b60b-a00a389df116",
-    "envio_id": "6032a345-b88a-462b-8405-fc88f2a56181"
+    "envio_id": "6032a345-b88a-462b-8405-fc88f2a56181",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tucondominio": {
     "estado": "enviada",
