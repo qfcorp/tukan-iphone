@@ -1,7 +1,7 @@
 {
   "app": "tuwhatsapp",
   "apple_id": "6834636244",
-  "aprobado": false,
+  "aprobado": true,
   "nota": "BORRADOR para que Dimitry lo revise. Nada se publica en Apple mientras \"aprobado\" no sea true (lo pone Claude solo cuando Dimitry dice si). Fechas de eventos: de ejemplo, confirmar antes de aprobar.",
   "texto_promocional": "Todo tu equipo atiende el mismo número de WhatsApp Business: una bandeja, respuestas automáticas, pedidos y seguimiento de cada venta.",
   "eventos": [

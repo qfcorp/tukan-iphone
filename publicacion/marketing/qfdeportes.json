@@ -1,7 +1,7 @@
 {
   "app": "qfdeportes",
   "apple_id": "6834634456",
-  "aprobado": false,
+  "aprobado": true,
   "nota": "BORRADOR para que Dimitry lo revise. Nada se publica en Apple mientras \"aprobado\" no sea true (lo pone Claude solo cuando Dimitry dice si). Fechas de eventos: de ejemplo, confirmar antes de aprobar. Los eventos del dia a dia llegan del panel de qfproducciones.com (fuente remota) y esos no necesitan este \"aprobado\".",
   "texto_promocional": "LigaPro al día: noticias, partidos de hoy, tablas de posiciones y avisos de goles del fútbol ecuatoriano, de la mano de QF Producciones.",
   "eventos": [

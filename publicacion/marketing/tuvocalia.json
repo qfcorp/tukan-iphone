@@ -1,7 +1,7 @@
 {
   "app": "tuvocalia",
   "apple_id": "6834636066",
-  "aprobado": false,
+  "aprobado": true,
   "nota": "BORRADOR para que Dimitry lo revise. Nada se publica en Apple mientras \"aprobado\" no sea true (lo pone Claude solo cuando Dimitry dice si). Fechas de eventos: de ejemplo, confirmar antes de aprobar.",
   "texto_promocional": "Tu liga en el iPhone: vocalía en vivo, árbitros, carnet digital del jugador y tablas al instante. Así se juega el Torneo Juvenil SDQ.",
   "eventos": [
