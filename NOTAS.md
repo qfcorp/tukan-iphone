@@ -1,6 +1,6 @@
 # Bloc de notas — Tukán iPhone (qfcorp/tukan-iphone)
 
-Última actualización: 28 nov 2026
+Última actualización: 29 nov 2026
 
 ## Plan
 
@@ -57,6 +57,29 @@
      **Falta** (para igualar a Android): licencia del Panel Tukán Central, control remoto (Tuner), overlays, retorno de audio,
      grabación, NDI, HEVC y bitrate adaptable. La cámara real solo se puede probar en un iPhone (TestFlight).
 7. ⏳ Actualizar manuales y presentaciones de cada programa con «Disponible en iPhone».
+
+## Crecimiento y marketing en la App Store (29 nov 2026)
+
+Módulo para **todas** las apps: `herramientas/marketing_app_store.py` + `.github/workflows/marketing-app-store.yml`
+(+ `herramientas/imagen_evento.py`). Guía con lo que permite Apple y enlaces: `docs/MARKETING_APP_STORE.md`.
+- `publicacion/marketing/<app>.json`: texto promocional (<= 170), eventos dentro de la app (In-App Events: nombre 30,
+  corta 50, larga 120, 15 min a 31 días, máx. 14 días antes, 15 aprobados por app) y páginas personalizadas.
+  **Nada local se publica sin `"aprobado": true`** (lo pone Claude cuando Dimitry dice sí).
+- Borradores (`"aprobado": false`) de **QF Deportes**, **TuVocalía** y **Tukán Mensajes**; plantillas vacías en las otras 22.
+  Las fechas de los eventos de los borradores son de ejemplo: confirmarlas con Dimitry antes de aprobar.
+- **Fuente remota de QF Deportes**: `GET https://qfproducciones.com/api/appstore_marketing.php` (Bearer
+  `QF_MARKETING_TOKEN`); lo de allí ya va aprobado. Al terminar: `POST .../api/appstore_estado.php` con el resultado.
+  Cada 3 horas (minuto 41) y con `repository_dispatch` tipo `marketing_qfdeportes` (botón del panel).
+- Modos: `seco` (solo muestra, incluso el borrador sin aprobar como vista previa), `publicar`, `estado`. Idempotente:
+  `publicacion/marketing/estado/<app>.json` (id propio → id de Apple); el nombre de referencia en Apple empieza con el id.
+- Envío a revisión **solo de marketing** (eventos + páginas, nunca una versión). Si hay un envío borrador con una versión,
+  no se toca. Eventos pasados o ya empezados: no se envían.
+- Sin imágenes: tarjeta 1920×1080 y detalle 1080×1920 generadas (fondo `#111A23`, naranja `#E5532E`, título y logo; sin fotos).
+- **Falta (Dimitry):** crear el secreto `QF_MARKETING_TOKEN` (mismo valor en el panel de qfproducciones.com) y decir sí a
+  los borradores. Apple marcó como obsoletos `appEventScreenshots`/`appScreenshotSets` (nueva App Asset Library): siguen
+  funcionando; si Apple los apaga, migrar.
+- Pruebas: `python3 herramientas/pruebas/probar_marketing.py` (API de Apple y panel falsos; corren en cada PR).
+  `.gitignore` ahora ignora solo `/pruebas/` de la raíz, para que `herramientas/pruebas/` sí se suba.
 
 ## TuConsultorio, TuGym y TuCondominio (28 nov 2026): fichas listas, SIN enviar
 
@@ -182,6 +205,9 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 - Apple Developer: **$99 al año** (lo paga Dimitry).
 
 ## Historial
+
+- 29 nov 2026: **marketing de la App Store** (texto promocional, eventos dentro de la app y páginas personalizadas),
+  fuente remota del panel de QF Deportes y borradores de QF Deportes, TuVocalía y Tukán Mensajes. Ver arriba.
 
 - 28 nov 2026: **modo `clave`** en `publicar_app_store.py` / `publicar-app-store.yml`: para cada app con `"demo"` pone usuario + `REVISOR_CLAVE`
   en la información para la revisión de la versión de iOS más nueva que la tenga (en espera/en revisión se intenta y se reporta si Apple no deja;

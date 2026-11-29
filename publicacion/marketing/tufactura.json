@@ -1,0 +1,8 @@
+{
+  "app": "tufactura",
+  "aprobado": false,
+  "nota": "Plantilla: app aún no aprobada para marketing. Llenar texto_promocional (<= 170, sin precios ni planes), eventos y paginas_personalizadas; nada se publica mientras \"aprobado\" no sea true.",
+  "texto_promocional": null,
+  "eventos": [],
+  "paginas_personalizadas": []
+}

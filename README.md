@@ -62,6 +62,7 @@ Campos de `app.json`: `nombre`, `nombre_corto` (lo que sale debajo del ícono), 
 | `.github/workflows/` | La compilación en la Mac de GitHub |
 | `appstore/TEXTOS_APP_STORE.md` | Textos de la ficha en la App Store (nombre, subtítulo, descripción, palabras clave) de cada app, en español e inglés |
 | `appstore/TEXTOS_TUCONSULTORIO_TUGYM_TUCONDOMINIO.md` | Fichas de TuConsultorio, TuGym y TuCondominio (en espera) con los pasos para App Store Connect y la privacidad |
+| `publicacion/marketing/` | Marketing de la App Store por app: texto promocional, eventos dentro de la app y páginas personalizadas (`"aprobado": true` para publicar). Lo publica `.github/workflows/marketing-app-store.yml` con `herramientas/marketing_app_store.py`; guía en `docs/MARKETING_APP_STORE.md` |
 | `docs/` | Guía de primeros pasos y manual corto de las apps de iPhone (`.md` y `.pdf`; los PDF se rehacen con `python3 herramientas/hacer_pdf_docs.py`) |
 | `NOTAS.md` | Bloc de notas: plan, lo hecho y lo que falta |
 
