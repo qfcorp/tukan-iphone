@@ -6,6 +6,8 @@ Uso:
   python3 herramientas/publicar_app_store.py preparar envivo  # solo llena la ficha, no envia
   python3 herramientas/publicar_app_store.py enviar envivo    # prepara y envia esa app
   python3 herramientas/publicar_app_store.py estado           # como va cada app enviada
+  python3 herramientas/publicar_app_store.py clave [app]      # usuario + REVISOR_CLAVE en la revision de la version mas nueva
+  python3 herramientas/publicar_app_store.py clave_seco [app] # lo mismo, solo lista (no escribe en Apple)
 
 Lee publicacion/fichas/<app>.json, publicacion/capturas/<app>/*.png y
 publicacion/cola.json. Guarda lo enviado en publicacion/estado.json.
@@ -367,16 +369,24 @@ def poner_compilacion(v, build_id):
 
 
 def cuenta_revisor(app, f, demos):
-    """Cuenta de prueba para Apple. Orden: DEMOS_REVISOR[app] (JSON) y, si falta la clave, la ficha
-    ("demo": {"usuario": ...}) con la clave del secreto REVISOR_CLAVE (la misma contrasena del revisor en todas
-    las apps, 13 nov 2026). La clave nunca se escribe en el repo ni en el registro."""
+    """Cuenta de prueba para Apple. Usuario: DEMOS_REVISOR[app] (JSON) o, si falta, la ficha ("demo": {"usuario": ...}).
+    Clave: (28 nov 2026) la del secreto REVISOR_CLAVE va PRIMERO (Dimitry: UNA sola clave del revisor en todas las apps);
+    solo si no hay REVISOR_CLAVE se usa la de DEMOS_REVISOR[app] o la de la ficha. Nunca se escribe en el repo ni en el registro."""
     demo = dict(demos.get(app) or {})
     ficha = f.get("demo") or {}
     if not demo.get("usuario"):
         demo["usuario"] = ficha.get("usuario", "")
-    if not demo.get("clave"):
-        demo["clave"] = ficha.get("clave") or os.environ.get("REVISOR_CLAVE", "")
+    fija = os.environ.get("REVISOR_CLAVE", "")
+    demo["clave"] = fija if len(fija) >= 8 else (demo.get("clave") or ficha.get("clave") or fija)
     return demo
+
+
+def demos_revisor():
+    try:
+        return json.loads(os.environ.get("DEMOS_REVISOR") or "{}")
+    except ValueError:
+        print("   aviso: DEMOS_REVISOR no es JSON valido")
+        return {}
 
 
 def poner_revisor(v, app, f, datos_contacto):
@@ -652,6 +662,98 @@ def solo_preparar(apps):
     return 1 if fallos else 0
 
 
+# ---------------------------------------------------------------- modo clave (28 nov 2026)
+
+EN_REVISION = {"WAITING_FOR_REVIEW", "IN_REVIEW"}
+
+
+def tapar(texto):
+    """Usuario a medias para el registro (el repo y sus registros son publicos)."""
+    texto = texto or ""
+    return (texto[:3] + "***") if texto else "(vacio)"
+
+
+def versiones_ios(aid):
+    st, r = pedir("GET", "/v1/apps/%s/appStoreVersions?filter[platform]=IOS&limit=20" % aid)
+    ok(st, r, "leer versiones")
+    return sorted(r.get("data") or [], key=lambda v: v["attributes"].get("createdDate") or "", reverse=True)
+
+
+def revision_mas_reciente(aid):
+    """(version, appStoreReviewDetail) de la version de iOS mas nueva que tenga datos para la revision; (None, None) si ninguna."""
+    for v in versiones_ios(aid):
+        st, r = pedir("GET", "/v1/appStoreVersions/%s/appStoreReviewDetail" % v["id"])
+        if st == 200 and r.get("data"):
+            return v, r["data"]
+    return None, None
+
+
+def cambiar_clave(apps=None, seco=False):
+    """Pone usuario y REVISOR_CLAVE en la informacion para la revision de la version de iOS mas reciente de cada app con "demo".
+    seco=True: solo dice que haria (no escribe nada en Apple). Nunca imprime la clave ni el usuario completo."""
+    clave = os.environ.get("REVISOR_CLAVE", "")
+    if not seco and len(clave) < 8:
+        print("ERROR: falta el secreto REVISOR_CLAVE (8 caracteres o mas). No se cambio nada.")
+        return 1
+    demos = demos_revisor()
+    todas = sorted(os.path.splitext(os.path.basename(x))[0] for x in glob.glob(os.path.join(PUB, "fichas", "*.json")))
+    lista = apps or todas
+    cuenta = {"cambiada": 0, "aprobada": 0, "rechazada": 0, "saltada": 0, "error": 0}
+    print("Modo clave%s: %d app(s)" % (" EN SECO (no escribe nada)" if seco else "", len(lista)))
+    for app in lista:
+        try:
+            f = ficha_de(app)
+            if not f.get("necesita_demo") or "demo" not in f:
+                print("%-13s sin cuenta de revisor (la app no pide entrar): nada que hacer" % app)
+                cuenta["saltada"] += 1
+                continue
+            usuario = cuenta_revisor(app, f, demos).get("usuario", "")
+            if not usuario:
+                print("%-13s SIN USUARIO: falta en la ficha (\"demo\") y en DEMOS_REVISOR" % app)
+                cuenta["error"] += 1
+                continue
+            aid = app_id(f["bundle_id"])
+            v, det = revision_mas_reciente(aid)
+            if not v:
+                print("%-13s sin datos de revision en ninguna version: la clave ira al preparar la primera version" % app)
+                cuenta["saltada"] += 1
+                continue
+            a = v["attributes"]
+            estado = a.get("appStoreState") or a.get("appVersionState") or "?"
+            antes = det["attributes"].get("demoAccountName") or ""
+            linea = "%-13s %-7s %-24s usuario %s (%s)" % (app, a.get("versionString", "?"), estado, tapar(usuario),
+                                                          "igual" if antes == usuario else "antes " + tapar(antes))
+            if estado in PUBLICADAS:
+                print(linea + " -> aprobada, se usara en la proxima version")
+                cuenta["aprobada"] += 1
+                continue
+            if seco:
+                print(linea + " -> SE CAMBIARIA (en seco no se escribe)")
+                cuenta["cambiada"] += 1
+                continue
+            st, r = pedir("PATCH", "/v1/appStoreReviewDetails/" + det["id"], {"data": {
+                "type": "appStoreReviewDetails", "id": det["id"],
+                "attributes": {"demoAccountRequired": True, "demoAccountName": usuario, "demoAccountPassword": clave}}})
+            if st in (200, 201, 204):
+                print(linea + " -> CAMBIADA")
+                cuenta["cambiada"] += 1
+            elif estado in EN_REVISION:
+                print(linea + " -> Apple NO dejo cambiarla en revision (%s): %s" % (st, error_corto(r)))
+                cuenta["rechazada"] += 1
+            else:
+                print(linea + " -> ERROR (%s): %s" % (st, error_corto(r)))
+                cuenta["error"] += 1
+        except NoLista as e:
+            print("%-13s %s" % (app, e))
+            cuenta["saltada"] += 1
+        except Exception as e:  # noqa: BLE001
+            print("%-13s ERROR: %s" % (app, e))
+            cuenta["error"] += 1
+    print("RESUMEN clave: %(cambiada)d cambiadas, %(aprobada)d aprobadas (proxima version), %(rechazada)d en revision sin cambiar, "
+          "%(saltada)d sin nada que hacer, %(error)d errores" % cuenta)
+    return 1 if cuenta["error"] else 0
+
+
 def ver_estado():
     estado = leer(os.path.join(PUB, "estado.json"), {})
     revisar_enviadas(estado)
@@ -684,5 +786,9 @@ if __name__ == "__main__":
         sys.exit(0)
     if modo == "estado":
         sys.exit(ver_estado())
+    if modo == "clave":
+        sys.exit(cambiar_clave(apps))
+    if modo in ("clave_seco", "clave-seco"):
+        sys.exit(cambiar_clave(apps, seco=True))
     print(__doc__)
     sys.exit(2)
