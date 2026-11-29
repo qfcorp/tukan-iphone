@@ -665,6 +665,7 @@ def solo_preparar(apps):
 # ---------------------------------------------------------------- modo clave (28 nov 2026)
 
 EN_REVISION = {"WAITING_FOR_REVIEW", "IN_REVIEW"}
+CONTACTO = ("contactFirstName", "contactLastName", "contactEmail", "contactPhone")
 
 
 def tapar(texto):
@@ -699,6 +700,7 @@ def cambiar_clave(apps=None, seco=False):
     todas = sorted(os.path.splitext(os.path.basename(x))[0] for x in glob.glob(os.path.join(PUB, "fichas", "*.json")))
     lista = apps or todas
     cuenta = {"cambiada": 0, "aprobada": 0, "rechazada": 0, "saltada": 0, "error": 0}
+    datos_contacto = None
     print("Modo clave%s: %d app(s)" % (" EN SECO (no escribe nada)" if seco else "", len(lista)))
     for app in lista:
         try:
@@ -732,9 +734,20 @@ def cambiar_clave(apps=None, seco=False):
                 print(linea + " -> SE CAMBIARIA (en seco no se escribe)")
                 cuenta["cambiada"] += 1
                 continue
+            attrs = {"demoAccountRequired": True, "demoAccountName": usuario, "demoAccountPassword": clave}
+            # (28 nov 2026) Apple pide los datos de contacto en la misma escritura (409 en PREPARE_FOR_SUBMISSION si faltan):
+            # se mandan los que falten, igual que en preparar (contacto del titular + secreto REVISOR_TELEFONO)
+            faltan = [k for k in CONTACTO if not det["attributes"].get(k)]
+            if faltan:
+                if datos_contacto is None:
+                    datos_contacto = contacto()
+                if any(not datos_contacto.get(k) for k in faltan):
+                    print(linea + " -> faltan datos de contacto (secreto REVISOR_TELEFONO): la clave ira al preparar la version")
+                    cuenta["saltada"] += 1
+                    continue
+                attrs.update({k: datos_contacto[k] for k in faltan})
             st, r = pedir("PATCH", "/v1/appStoreReviewDetails/" + det["id"], {"data": {
-                "type": "appStoreReviewDetails", "id": det["id"],
-                "attributes": {"demoAccountRequired": True, "demoAccountName": usuario, "demoAccountPassword": clave}}})
+                "type": "appStoreReviewDetails", "id": det["id"], "attributes": attrs}})
             if st in (200, 201, 204):
                 print(linea + " -> CAMBIADA")
                 cuenta["cambiada"] += 1
