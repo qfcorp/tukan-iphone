@@ -1,0 +1,42 @@
+{
+  "app": "tuwhatsapp",
+  "apple_id": "6834636244",
+  "aprobado": false,
+  "nota": "BORRADOR para que Dimitry lo revise. Nada se publica en Apple mientras \"aprobado\" no sea true (lo pone Claude solo cuando Dimitry dice si). Fechas de eventos: de ejemplo, confirmar antes de aprobar.",
+  "texto_promocional": "Todo tu equipo atiende el mismo número de WhatsApp Business: una bandeja, respuestas automáticas, pedidos y seguimiento de cada venta.",
+  "eventos": [
+    {
+      "id": "tme-chatbots-dic",
+      "nombre": "Chatbots para tu negocio",
+      "descripcion_corta": "Respuestas automáticas las 24 horas",
+      "descripcion_larga": "Nuevo en Tukán Mensajes: chatbots que responden solos a tus clientes, en varios idiomas, y pasan el chat a tu equipo.",
+      "badge": "MAJOR_UPDATE",
+      "inicio": "2026-12-08T09:00:00-05:00",
+      "fin": "2026-12-31T23:00:00-05:00",
+      "prioridad": "NORMAL",
+      "proposito": "ATTRACT_NEW_USERS",
+      "enlace": null,
+      "imagen_tarjeta": null,
+      "imagen_detalle": null
+    }
+  ],
+  "paginas_personalizadas": [
+    {
+      "id": "tme-ventas",
+      "nombre": "Ventas por chat",
+      "texto_promocional": "Vende desde el chat: pedidos, catálogo, etiquetas y respuestas rápidas para todo tu equipo en un solo número.",
+      "capturas": [
+        "01.png",
+        "02.png",
+        "03.png"
+      ],
+      "palabras_clave": [
+        "ventas",
+        "pedidos",
+        "chatbot",
+        "clientes"
+      ],
+      "enlace": null
+    }
+  ]
+}

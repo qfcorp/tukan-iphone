@@ -1,0 +1,43 @@
+{
+  "app": "tuvocalia",
+  "apple_id": "6834636066",
+  "aprobado": false,
+  "nota": "BORRADOR para que Dimitry lo revise. Nada se publica en Apple mientras \"aprobado\" no sea true (lo pone Claude solo cuando Dimitry dice si). Fechas de eventos: de ejemplo, confirmar antes de aprobar.",
+  "texto_promocional": "Tu liga en el iPhone: vocalía en vivo, árbitros, carnet digital del jugador y tablas al instante. Así se juega el Torneo Juvenil SDQ.",
+  "eventos": [
+    {
+      "id": "tvo-juvenil-sdq-dic",
+      "nombre": "Torneo Juvenil SDQ",
+      "descripcion_corta": "Resultados, tablas y vocalía en vivo",
+      "descripcion_larga": "Sigue el Torneo Juvenil SDQ en TuVocalía: vocalía en vivo, goles, tarjetas, tablas y el carnet digital de cada jugador.",
+      "badge": "COMPETITION",
+      "inicio": "2026-12-06T08:00:00-05:00",
+      "fin": "2026-12-20T18:00:00-05:00",
+      "prioridad": "HIGH",
+      "proposito": "APPROPRIATE_FOR_ALL_USERS",
+      "enlace": null,
+      "imagen_tarjeta": null,
+      "imagen_detalle": null
+    }
+  ],
+  "paginas_personalizadas": [
+    {
+      "id": "tvo-arbitros",
+      "nombre": "Árbitros y vocales",
+      "texto_promocional": "Vocalía en vivo desde la cancha: presentes, goles, tarjetas e informe del árbitro, con el carnet digital de cada jugador.",
+      "capturas": [
+        "01.png",
+        "02.png",
+        "03.png",
+        "04.png"
+      ],
+      "palabras_clave": [
+        "vocalia",
+        "arbitros",
+        "campeonato",
+        "liga"
+      ],
+      "enlace": null
+    }
+  ]
+}

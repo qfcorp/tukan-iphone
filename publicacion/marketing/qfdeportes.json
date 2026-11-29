@@ -1,0 +1,42 @@
+{
+  "app": "qfdeportes",
+  "apple_id": "6834634456",
+  "aprobado": false,
+  "nota": "BORRADOR para que Dimitry lo revise. Nada se publica en Apple mientras \"aprobado\" no sea true (lo pone Claude solo cuando Dimitry dice si). Fechas de eventos: de ejemplo, confirmar antes de aprobar. Los eventos del dia a dia llegan del panel de qfproducciones.com (fuente remota) y esos no necesitan este \"aprobado\".",
+  "texto_promocional": "LigaPro al día: noticias, partidos de hoy, tablas de posiciones y avisos de goles del fútbol ecuatoriano, de la mano de QF Producciones.",
+  "eventos": [
+    {
+      "id": "qfd-recta-final-2026",
+      "nombre": "Recta final de LigaPro",
+      "descripcion_corta": "Partidos de hoy, tablas y goles al instante",
+      "descripcion_larga": "Sigue la definición de LigaPro en QF Deportes: partidos del día, tablas al día, avisos de goles y noticias del cierre.",
+      "badge": "SPECIAL_EVENT",
+      "inicio": "2026-12-05T10:00:00-05:00",
+      "fin": "2026-12-21T23:00:00-05:00",
+      "prioridad": "HIGH",
+      "proposito": "APPROPRIATE_FOR_ALL_USERS",
+      "enlace": "https://qfproducciones.com/",
+      "imagen_tarjeta": null,
+      "imagen_detalle": null
+    }
+  ],
+  "paginas_personalizadas": [
+    {
+      "id": "qfd-goles",
+      "nombre": "Avisos de goles",
+      "texto_promocional": "Entérate de cada gol del fútbol ecuatoriano al instante, con los partidos de hoy y las tablas de LigaPro al día.",
+      "capturas": [
+        "01.png",
+        "02.png",
+        "03.png"
+      ],
+      "palabras_clave": [
+        "goles",
+        "ligapro",
+        "resultados",
+        "futbol"
+      ],
+      "enlace": null
+    }
+  ]
+}

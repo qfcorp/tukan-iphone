@@ -1,0 +1,100 @@
+name: Marketing App Store (texto promocional, eventos y paginas)
+
+# Crecimiento y marketing en la App Store para todas las apps (herramientas/marketing_app_store.py):
+# texto promocional de la version a la venta, eventos dentro de la app (In-App Events) y paginas de producto
+# personalizadas. Lee publicacion/marketing/<app>.json (solo se publica lo que tiene "aprobado": true) y, para
+# QF Deportes, la fuente remota del panel de qfproducciones.com (ya aprobada por Dimitry en su panel).
+# Guarda id propio -> id de Apple en publicacion/marketing/estado/<app>.json (no duplica).
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "seco (solo muestra lo que haria), publicar o estado"
+        required: true
+        default: "seco"
+        type: choice
+        options: [seco, publicar, estado]
+      apps:
+        description: "Apps separadas por coma (vacio = todas; remotas = solo las que tienen fuente remota)"
+        required: false
+        default: ""
+  repository_dispatch:
+    types: [marketing_qfdeportes]   # lo manda el panel de QF al pulsar «Enviar a Apple»
+  schedule:
+    - cron: "41 */3 * * *"          # cada 3 horas (minuto 41) para la fuente remota
+  pull_request:
+    paths:
+      - "herramientas/marketing_app_store.py"
+      - "herramientas/imagen_evento.py"
+      - "herramientas/asc.py"
+      - "herramientas/pruebas/probar_marketing.py"
+      - "publicacion/marketing/*.json"
+      - ".github/workflows/marketing-app-store.yml"
+  push:
+    branches: [main]
+    paths:
+      - "herramientas/marketing_app_store.py"
+      - "herramientas/imagen_evento.py"
+      - "herramientas/pruebas/probar_marketing.py"
+      - "publicacion/marketing/*.json"
+      - ".github/workflows/marketing-app-store.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marketing-app-store-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: false
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar lo necesario
+        run: pip install --quiet pillow pyjwt cryptography
+      - name: Pruebas con la API de Apple falsa
+        run: python3 herramientas/pruebas/probar_marketing.py
+
+  marketing:
+    needs: pruebas
+    if: github.event_name != 'pull_request' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: L2M6297P3F
+      ASC_ISSUER_ID: 3b2124e5-8b34-4b8b-8641-57b8f76dc992
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      QF_MARKETING_TOKEN: ${{ secrets.QF_MARKETING_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar lo necesario
+        run: pip install --quiet pillow pyjwt cryptography
+      - name: Marketing
+        env:
+          EVENTO: ${{ github.event_name }}
+          MODO_PEDIDO: ${{ github.event.inputs.modo }}
+          APPS_PEDIDAS: ${{ github.event.inputs.apps }}
+        run: |
+          case "$EVENTO" in
+            schedule)            MODO=publicar; APPS=remotas ;;
+            repository_dispatch) MODO=publicar; APPS=qfdeportes ;;
+            *)                   MODO="${MODO_PEDIDO:-seco}"; APPS="${APPS_PEDIDAS:-}" ;;
+          esac
+          case "$MODO" in seco|publicar|estado) ;; *) echo "modo invalido"; exit 2 ;; esac
+          echo "modo=$MODO apps=${APPS:-todas}"
+          set -o pipefail
+          python3 herramientas/marketing_app_store.py "$MODO" "$APPS" | tee salida.txt
+      - name: Guardar el estado en el repo
+        if: always()
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add publicacion/marketing/estado 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "Marketing App Store: estado"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: Resumen
+        if: always()
+        run: |
+          { echo '## Marketing App Store'; echo '```'; cat salida.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
