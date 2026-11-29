@@ -183,6 +183,11 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 28 nov 2026: **`herramientas/clave_revisor.sh`** — una sola línea por servidor pone la MISMA clave del revisor en todos los programas instalados ahí
+  (`curl -fsSL https://raw.githubusercontent.com/qfcorp/tukan-iphone/main/herramientas/clave_revisor.sh -o /tmp/clave_revisor.sh && sudo bash /tmp/clave_revisor.sh`).
+  Pide la clave una vez (8+), salta lo no instalado, no corre programas viejos (sin REVISOR_CLAVE), nunca imprime la clave; resumen OK / NO INSTALADO / VIEJO / ERROR.
+  Prueba simulada: `bash herramientas/pruebas/probar_clave_revisor.sh` (22 bien).
+
 - 28 nov 2026: agregadas **TuConsultorio, TuGym y TuCondominio** (25 apps en total): `app.json`, ícono, ficha con `esperar`, textos y pasos para App Store Connect. Sin enviar.
 
 - 27 nov 2026: **TuBroadcast 1.0.1** tras el rechazo de Apple (3.1.1 y 2.1(b)) de la 1.0.0 build 12: se quitó por completo la
