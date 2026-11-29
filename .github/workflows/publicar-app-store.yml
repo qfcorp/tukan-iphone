@@ -10,11 +10,11 @@ on:
   workflow_dispatch:
     inputs:
       modo:
-        description: "tanda (la que toca), preparar (sin enviar), enviar (esas apps), cancelar (quitar de la revision esas apps) o estado"
+        description: "tanda (la que toca), preparar (sin enviar), enviar (esas apps), cancelar (quitar de la revision esas apps), estado, clave (usuario + REVISOR_CLAVE en la revision de la version mas nueva; apps vacio = todas) o clave_seco (solo lista)"
         required: true
         default: "tanda"
       apps:
-        description: "Apps separadas por coma (para preparar o enviar)"
+        description: "Apps separadas por coma (para preparar, enviar, cancelar, clave o clave_seco; vacio en clave = todas)"
         required: false
         default: ""
 

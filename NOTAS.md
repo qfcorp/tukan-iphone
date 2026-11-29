@@ -183,6 +183,13 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 28 nov 2026: **modo `clave`** en `publicar_app_store.py` / `publicar-app-store.yml`: para cada app con `"demo"` pone usuario + `REVISOR_CLAVE`
+  en la información para la revisión de la versión de iOS más nueva que la tenga (en espera/en revisión se intenta y se reporta si Apple no deja;
+  aprobada = «se usará en la próxima versión»). `clave_seco` solo lista. Input `apps` opcional (vacío = todas). Nunca imprime la clave; el usuario sale tapado.
+  Además `REVISOR_CLAVE` ahora va **primero** (antes ganaba la clave de `DEMOS_REVISOR`): una sola clave del revisor en todas las apps.
+  Fichas de Flota Tukán y Tukán Mensajes con el usuario `revisor.google@tukanec.com`. Prueba: `python3 herramientas/pruebas/probar_modo_clave.py` (26 bien).
+  Correr: `gh workflow run publicar-app-store.yml -R qfcorp/tukan-iphone -f modo=clave -f apps=`
+
 - 28 nov 2026: **`herramientas/clave_revisor.sh`** — una sola línea por servidor pone la MISMA clave del revisor en todos los programas instalados ahí
   (`curl -fsSL https://raw.githubusercontent.com/qfcorp/tukan-iphone/main/herramientas/clave_revisor.sh -o /tmp/clave_revisor.sh && sudo bash /tmp/clave_revisor.sh`).
   Pide la clave una vez (8+), salta lo no instalado, no corre programas viejos (sin REVISOR_CLAVE), nunca imprime la clave; resumen OK / NO INSTALADO / VIEJO / ERROR.
