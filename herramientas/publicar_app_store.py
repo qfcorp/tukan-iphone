@@ -709,8 +709,9 @@ def cambiar_clave(apps=None, seco=False):
                 continue
             usuario = cuenta_revisor(app, f, demos).get("usuario", "")
             if not usuario:
-                print("%-13s SIN USUARIO: falta en la ficha (\"demo\") y en DEMOS_REVISOR" % app)
-                cuenta["error"] += 1
+                # (JD y QF: su usuario es de un sistema real; va en el secreto DEMOS_REVISOR, no en la ficha publica)
+                print("%-13s SIN USUARIO (aviso): falta en la ficha (\"demo\") y en DEMOS_REVISOR; se pone a mano en App Store Connect" % app)
+                cuenta["saltada"] += 1
                 continue
             aid = app_id(f["bundle_id"])
             v, det = revision_mas_reciente(aid)
