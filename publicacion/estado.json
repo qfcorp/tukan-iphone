@@ -109,8 +109,10 @@
     "apple": "WAITING_FOR_REVIEW"
   },
   "tugym": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tugym)",
-    "error": "agregar al envio (409): appStoreVersions with id '7aa0449f-5ca1-487c-b60b-a00a389df116' is not in valid state.: This resource cannot be reviewed, please check associated errors to see why. |   - STATE_ERROR.CANNOT_SUBMIT_MISSING_REGULATED_MEDICAL_DEVICE_APP_DECLARATION You must declare whether your app is a regulated medical device. (2026-11-29 18:37 UTC)"
+    "estado": "enviada",
+    "fecha": "2026-11-29 18:43 UTC",
+    "version_id": "7aa0449f-5ca1-487c-b60b-a00a389df116",
+    "envio_id": "6032a345-b88a-462b-8405-fc88f2a56181"
   },
   "tucondominio": {
     "estado": "enviada",
