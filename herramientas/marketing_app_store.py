@@ -208,6 +208,8 @@ def errores_evento(ev, app):
         return e
     if ev.get("badge") not in BADGES:
         e.append("badge invalido (%r); usar: %s" % (ev.get("badge"), ", ".join(sorted(BADGES))))
+    if not (ev.get("enlace") or "").startswith("https://"):
+        e.append("falta enlace (https://...): Apple exige el enlace (deepLink) para mandar el evento a revision")
     if (ev.get("prioridad") or "NORMAL") not in PRIORIDADES:
         e.append("prioridad invalida (HIGH o NORMAL)")
     if (ev.get("proposito") or "APPROPRIATE_FOR_ALL_USERS") not in PROPOSITOS:
