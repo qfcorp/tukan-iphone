@@ -6,15 +6,17 @@
     "envio_id": "d408656a-ba1e-401f-bd1c-1bf7557ad435",
     "apple": "REJECTED",
     "version": "1.0.1",
-    "nota": "27 nov: 1.0.1 (16) + 16 suscripciones + 4 pases enviados desde la web"
+    "nota": "30 nov: Apple pidio confirmar precios del plan Completo; confirmados por mensaje (sigue la revision)"
   },
   "envivo": {
-    "estado": "rechazada",
-    "fecha": "2026-11-25 17:26 UTC",
+    "estado": "enviada",
+    "fecha": "2026-11-30 14:36 UTC",
     "version_id": "46cc9c8c-9250-436b-9670-42d339669673",
     "envio_id": "b0078533-14d9-4207-b110-54018ae34b83",
-    "apple": "REJECTED",
-    "error": "compras que no se pudieron enviar con la version: envivo.bienvenida, envivo.creditos_1500, envivo.creditos_250, envivo.creditos_3200, envivo.creditos_700, envivo.equipo_obra_2 (2026-11-30 14:14 UTC)"
+    "apple": "WAITING_FOR_REVIEW",
+    "error": "compras que no se pudieron enviar con la version: envivo.bienvenida, envivo.creditos_1500, envivo.creditos_250, envivo.creditos_3200, envivo.creditos_700, envivo.equipo_obra_2 (2026-11-30 14:14 UTC)",
+    "version": "1.0.1",
+    "nota": "30 nov: 1.0.1 (15) + 28 compras enviadas desde la web; sin canjear codigos en iPhone (Apple 2.1)"
   },
   "qfdeportes": {
     "estado": "aprobada",
@@ -96,7 +98,8 @@
     "fecha": "2026-11-30 13:45 UTC",
     "version_id": "222d3f6b-6efc-4b9f-a835-487987a7fb1d",
     "envio_id": "9160be21-f6ae-47d6-acdc-6f8934a18276",
-    "apple": "WAITING_FOR_REVIEW"
+    "apple": "WAITING_FOR_REVIEW",
+    "nota": "30 nov: subtitulo sin iPhone (5.2.5) y respuesta de modelo de negocio (2.1b); reenviada"
   },
   "qferp": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/qferp)"
