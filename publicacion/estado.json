@@ -6,7 +6,8 @@
     "envio_id": "d408656a-ba1e-401f-bd1c-1bf7557ad435",
     "apple": "REJECTED",
     "version": "1.0.1",
-    "nota": "30 nov: Apple pidio confirmar precios del plan Completo; confirmados por mensaje (sigue la revision)"
+    "nota": "30 nov: Apple pidio confirmar precios del plan Completo; confirmados por mensaje (sigue la revision)",
+    "error": "compras que no se pudieron enviar con la version: tubroadcast.basico.1.anio, tubroadcast.basico.1.mes, tubroadcast.basico.10.anio, tubroadcast.basico.10.mes, tubroadcast.basico.3.anio, tubroadcast.basico.3.mes (2026-11-30 17:21 UTC)"
   },
   "envivo": {
     "estado": "enviada",
@@ -28,11 +29,11 @@
     "reenviada": "2026-11-15 16:50 UTC (con video y capturas del iPhone)"
   },
   "tudron": {
-    "estado": "enviada",
+    "estado": "en_revision",
     "fecha": "2026-11-29 00:37 UTC",
     "version_id": "27cbc5fb-f2e7-4cf2-ae7a-459b0beeb446",
     "envio_id": "b9eda6c2-e5f9-4a50-9061-ddeef14a8e3f",
-    "apple": "WAITING_FOR_REVIEW"
+    "apple": "IN_REVIEW"
   },
   "tuflota": {
     "estado": "enviada",
@@ -62,7 +63,8 @@
     "estado": "enviada",
     "fecha": "2026-11-30 16:45 UTC",
     "version_id": "d2bfd39c-e2fa-41e8-babe-9d3fd4032a36",
-    "envio_id": "962a1b1d-f6b1-4076-a911-a7d8cea53723"
+    "envio_id": "962a1b1d-f6b1-4076-a911-a7d8cea53723",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tugroomer": {
     "estado": "enviada",
