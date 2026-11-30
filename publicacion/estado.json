@@ -48,7 +48,10 @@
     "apple": "READY_FOR_DISTRIBUTION"
   },
   "tusalon": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tusalon)"
+    "estado": "enviada",
+    "fecha": "2026-11-30 15:49 UTC",
+    "version_id": "53af9233-6ed9-4f3a-8bdf-d9a2366ddcb6",
+    "envio_id": "057bf318-7bdd-4f0e-b955-35192011a131"
   },
   "tuspa": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuspa)"
