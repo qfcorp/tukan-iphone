@@ -64,7 +64,8 @@
     "estado": "enviada",
     "fecha": "2026-11-29 18:50 UTC",
     "version_id": "ea16304f-0fa7-4368-bbae-e03c1413a18c",
-    "envio_id": "8c591b93-2155-4fca-bcc0-5ad04c6fe559"
+    "envio_id": "8c591b93-2155-4fca-bcc0-5ad04c6fe559",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tumecanica": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tumecanica)"
@@ -79,7 +80,8 @@
     "estado": "enviada",
     "fecha": "2026-11-29 18:50 UTC",
     "version_id": "d930573d-4cfc-4436-b00b-80514627711e",
-    "envio_id": "cc245358-78b5-4bc1-83d4-6ef1ca7d4ff0"
+    "envio_id": "cc245358-78b5-4bc1-83d4-6ef1ca7d4ff0",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tuvocalia": {
     "estado": "aprobada",
