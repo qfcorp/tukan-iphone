@@ -35,7 +35,10 @@
     "apple": "WAITING_FOR_REVIEW"
   },
   "tuflota": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuflota)"
+    "estado": "enviada",
+    "fecha": "2026-11-30 16:15 UTC",
+    "version_id": "7a6853ab-74bf-4c62-a76e-3151ad3dc800",
+    "envio_id": "1943e0b1-9e82-487d-bd1f-e77371b78f1d"
   },
   "tufactura": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tufactura)"
@@ -51,7 +54,8 @@
     "estado": "enviada",
     "fecha": "2026-11-30 15:49 UTC",
     "version_id": "53af9233-6ed9-4f3a-8bdf-d9a2366ddcb6",
-    "envio_id": "057bf318-7bdd-4f0e-b955-35192011a131"
+    "envio_id": "057bf318-7bdd-4f0e-b955-35192011a131",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tuspa": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuspa)"
