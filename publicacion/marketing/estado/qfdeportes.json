@@ -11,8 +11,22 @@
       },
       "huella_textos": "bf0c3366a61dd00a",
       "huella_fechas": "59181283cc2a3592",
-      "apple_estado": "DRAFT",
+      "apple_estado": "WAITING_FOR_REVIEW",
       "enviado": "2026-11-29T17:10:07Z"
+    },
+    "qf-1": {
+      "apple_id": "6840800892",
+      "origen": "remoto",
+      "creado": "2026-11-30T00:45:11Z",
+      "loc_id": "8211038e-61b5-4754-98dc-c0f8722658ae",
+      "medios": {
+        "EVENT_CARD": "05edffa514369b54ec747cf60c7bd887",
+        "EVENT_DETAILS_PAGE": "02763c77a88b08147fe762755695c067"
+      },
+      "huella_textos": "4e1b07ac216535b6",
+      "huella_fechas": "36a02ce8386fed97",
+      "apple_estado": "DRAFT",
+      "enviado": "2026-11-30T00:45:24Z"
     }
   },
   "paginas": {
@@ -33,5 +47,5 @@
   },
   "app": "qfdeportes",
   "apple_app_id": "6834634456",
-  "fecha": "2026-11-29T17:10:07Z"
+  "fecha": "2026-11-30T00:45:24Z"
 }
