@@ -38,7 +38,8 @@
     "estado": "enviada",
     "fecha": "2026-11-30 16:15 UTC",
     "version_id": "7a6853ab-74bf-4c62-a76e-3151ad3dc800",
-    "envio_id": "1943e0b1-9e82-487d-bd1f-e77371b78f1d"
+    "envio_id": "1943e0b1-9e82-487d-bd1f-e77371b78f1d",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tufactura": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tufactura)"
@@ -78,7 +79,10 @@
     "apple": "WAITING_FOR_REVIEW"
   },
   "tumecanica": {
-    "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tumecanica)"
+    "estado": "enviada",
+    "fecha": "2026-11-30 16:31 UTC",
+    "version_id": "8a541513-b86a-4eec-a003-8aa9e5d3adb9",
+    "envio_id": "0c21ab68-2833-4322-b71f-2571c952e7be"
   },
   "tuevento": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuevento)"
