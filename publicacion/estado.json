@@ -29,11 +29,11 @@
     "reenviada": "2026-11-15 16:50 UTC (con video y capturas del iPhone)"
   },
   "tudron": {
-    "estado": "en_revision",
+    "estado": "aprobada",
     "fecha": "2026-11-29 00:37 UTC",
     "version_id": "27cbc5fb-f2e7-4cf2-ae7a-459b0beeb446",
     "envio_id": "b9eda6c2-e5f9-4a50-9061-ddeef14a8e3f",
-    "apple": "IN_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuflota": {
     "estado": "enviada",
