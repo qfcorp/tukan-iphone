@@ -11,7 +11,7 @@
       },
       "huella_textos": "bf0c3366a61dd00a",
       "huella_fechas": "59181283cc2a3592",
-      "apple_estado": "IN_REVIEW",
+      "apple_estado": "PUBLISHED",
       "enviado": "2026-11-29T17:10:07Z"
     },
     "qf-1": {
@@ -47,5 +47,5 @@
   },
   "app": "qfdeportes",
   "apple_app_id": "6834634456",
-  "fecha": "2026-11-30T14:23:20Z"
+  "fecha": "2026-12-01T06:06:00Z"
 }
