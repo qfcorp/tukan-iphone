@@ -36,11 +36,11 @@
     "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuflota": {
-    "estado": "en_revision",
+    "estado": "aprobada",
     "fecha": "2026-11-30 16:15 UTC",
     "version_id": "7a6853ab-74bf-4c62-a76e-3151ad3dc800",
     "envio_id": "1943e0b1-9e82-487d-bd1f-e77371b78f1d",
-    "apple": "IN_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   },
   "tufactura": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tufactura)"
@@ -70,17 +70,17 @@
     "estado": "enviada",
     "fecha": "2026-12-01 20:55 UTC",
     "version_id": "be671995-0b82-4839-ba38-7a9e17005d2c",
-    "envio_id": "33d13fec-4fbb-4759-a075-bfcfdf9f532c"
+    "envio_id": "33d13fec-4fbb-4759-a075-bfcfdf9f532c",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tuguarderia": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuguarderia)"
   },
   "tulavadora": {
-    "estado": "en_revision",
-    "fecha": "2026-11-29 18:50 UTC",
+    "estado": "enviada",
+    "fecha": "2026-12-01 21:52 UTC",
     "version_id": "ea16304f-0fa7-4368-bbae-e03c1413a18c",
-    "envio_id": "8c591b93-2155-4fca-bcc0-5ad04c6fe559",
-    "apple": "IN_REVIEW"
+    "envio_id": "e292ab00-6f55-449b-bb29-a1eab8eda526"
   },
   "tumecanica": {
     "estado": "enviada",
@@ -96,11 +96,11 @@
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuplanner)"
   },
   "tuhospedaje": {
-    "estado": "en_revision",
+    "estado": "aprobada",
     "fecha": "2026-11-29 18:50 UTC",
     "version_id": "d930573d-4cfc-4436-b00b-80514627711e",
     "envio_id": "cc245358-78b5-4bc1-83d4-6ef1ca7d4ff0",
-    "apple": "IN_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuvocalia": {
     "estado": "aprobada",
@@ -130,24 +130,24 @@
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/jdlogistica)"
   },
   "tuconsultorio": {
-    "estado": "en_revision",
+    "estado": "aprobada",
     "fecha": "2026-11-29 18:31 UTC",
     "version_id": "6bbb6dff-47d6-45b6-8a3a-7d7a80e50742",
     "envio_id": "6928e445-542b-4d9c-81e7-7c0dea78b488",
-    "apple": "IN_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   },
   "tugym": {
-    "estado": "en_revision",
+    "estado": "aprobada",
     "fecha": "2026-11-29 18:43 UTC",
     "version_id": "7aa0449f-5ca1-487c-b60b-a00a389df116",
     "envio_id": "6032a345-b88a-462b-8405-fc88f2a56181",
-    "apple": "IN_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   },
   "tucondominio": {
-    "estado": "en_revision",
+    "estado": "aprobada",
     "fecha": "2026-11-29 18:27 UTC",
     "version_id": "e7a38c22-5c12-48c8-8349-f0eeba73649c",
     "envio_id": "c6985258-8060-43f3-8696-f89fbc4ac9ae",
-    "apple": "IN_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   }
 }
