@@ -56,13 +56,15 @@
     "estado": "enviada",
     "fecha": "2026-12-02 14:51 UTC",
     "version_id": "53af9233-6ed9-4f3a-8bdf-d9a2366ddcb6",
-    "envio_id": "4088cda3-63dd-4110-b0e3-86011d2ba006"
+    "envio_id": "4088cda3-63dd-4110-b0e3-86011d2ba006",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tuspa": {
     "estado": "enviada",
     "fecha": "2026-12-02 14:52 UTC",
     "version_id": "d2bfd39c-e2fa-41e8-babe-9d3fd4032a36",
-    "envio_id": "88b80b13-17dc-4694-ba6a-b15ef74c5bf1"
+    "envio_id": "88b80b13-17dc-4694-ba6a-b15ef74c5bf1",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tugroomer": {
     "estado": "enviada",
@@ -109,12 +111,10 @@
     "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuacademia": {
-    "estado": "rechazada",
-    "fecha": "2026-11-30 13:45 UTC",
+    "estado": "enviada",
+    "fecha": "2026-12-02 14:59 UTC",
     "version_id": "222d3f6b-6efc-4b9f-a835-487987a7fb1d",
-    "envio_id": "9160be21-f6ae-47d6-acdc-6f8934a18276",
-    "apple": "REJECTED",
-    "nota": "30 nov: subtitulo sin iPhone (5.2.5) y respuesta de modelo de negocio (2.1b); reenviada"
+    "envio_id": "3469cc81-64e4-4570-ad80-582ef83883de"
   },
   "qferp": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/qferp)"
