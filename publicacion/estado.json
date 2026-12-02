@@ -1,20 +1,20 @@
 {
   "tubroadcast": {
-    "estado": "enviada",
+    "estado": "aprobada",
     "fecha": "2026-11-30 17:31 UTC",
     "version_id": "50f969a7-555d-4235-bd4b-199d6e98c745",
     "envio_id": "d408656a-ba1e-401f-bd1c-1bf7557ad435",
-    "apple": "WAITING_FOR_REVIEW",
+    "apple": "READY_FOR_DISTRIBUTION",
     "version": "1.0.1",
     "nota": "30 nov: reenviada desde la web con 16 suscripciones, 4 pases y el grupo (22 elementos); notas con confirmacion de precios",
     "error": "compras que no se pudieron enviar con la version: tubroadcast.basico.1.anio, tubroadcast.basico.1.mes, tubroadcast.basico.10.anio, tubroadcast.basico.10.mes, tubroadcast.basico.3.anio, tubroadcast.basico.3.mes (2026-11-30 17:21 UTC)"
   },
   "envivo": {
-    "estado": "enviada",
+    "estado": "aprobada",
     "fecha": "2026-11-30 14:36 UTC",
     "version_id": "46cc9c8c-9250-436b-9670-42d339669673",
     "envio_id": "b0078533-14d9-4207-b110-54018ae34b83",
-    "apple": "WAITING_FOR_REVIEW",
+    "apple": "READY_FOR_DISTRIBUTION",
     "error": "compras que no se pudieron enviar con la version: envivo.bienvenida, envivo.creditos_1500, envivo.creditos_250, envivo.creditos_3200, envivo.creditos_700, envivo.equipo_obra_2 (2026-11-30 14:14 UTC)",
     "version": "1.0.1",
     "nota": "30 nov: 1.0.1 (15) + 28 compras enviadas desde la web; sin canjear codigos en iPhone (Apple 2.1)"
@@ -54,17 +54,15 @@
   },
   "tusalon": {
     "estado": "enviada",
-    "fecha": "2026-11-30 15:49 UTC",
+    "fecha": "2026-12-02 14:51 UTC",
     "version_id": "53af9233-6ed9-4f3a-8bdf-d9a2366ddcb6",
-    "envio_id": "057bf318-7bdd-4f0e-b955-35192011a131",
-    "apple": "WAITING_FOR_REVIEW"
+    "envio_id": "4088cda3-63dd-4110-b0e3-86011d2ba006"
   },
   "tuspa": {
     "estado": "enviada",
-    "fecha": "2026-11-30 16:45 UTC",
+    "fecha": "2026-12-02 14:52 UTC",
     "version_id": "d2bfd39c-e2fa-41e8-babe-9d3fd4032a36",
-    "envio_id": "962a1b1d-f6b1-4076-a911-a7d8cea53723",
-    "apple": "WAITING_FOR_REVIEW"
+    "envio_id": "88b80b13-17dc-4694-ba6a-b15ef74c5bf1"
   },
   "tugroomer": {
     "estado": "enviada",
@@ -84,11 +82,11 @@
     "apple": "WAITING_FOR_REVIEW"
   },
   "tumecanica": {
-    "estado": "enviada",
+    "estado": "aprobada",
     "fecha": "2026-11-30 16:31 UTC",
     "version_id": "8a541513-b86a-4eec-a003-8aa9e5d3adb9",
     "envio_id": "0c21ab68-2833-4322-b71f-2571c952e7be",
-    "apple": "WAITING_FOR_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuevento": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuevento)"
@@ -111,11 +109,11 @@
     "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuacademia": {
-    "estado": "enviada",
+    "estado": "rechazada",
     "fecha": "2026-11-30 13:45 UTC",
     "version_id": "222d3f6b-6efc-4b9f-a835-487987a7fb1d",
     "envio_id": "9160be21-f6ae-47d6-acdc-6f8934a18276",
-    "apple": "WAITING_FOR_REVIEW",
+    "apple": "REJECTED",
     "nota": "30 nov: subtitulo sin iPhone (5.2.5) y respuesta de modelo de negocio (2.1b); reenviada"
   },
   "qferp": {
