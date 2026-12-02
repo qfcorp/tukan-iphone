@@ -80,7 +80,8 @@
     "estado": "enviada",
     "fecha": "2026-12-01 21:52 UTC",
     "version_id": "ea16304f-0fa7-4368-bbae-e03c1413a18c",
-    "envio_id": "e292ab00-6f55-449b-bb29-a1eab8eda526"
+    "envio_id": "e292ab00-6f55-449b-bb29-a1eab8eda526",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "tumecanica": {
     "estado": "enviada",
