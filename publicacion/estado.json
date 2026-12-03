@@ -114,7 +114,8 @@
     "estado": "enviada",
     "fecha": "2026-12-02 14:59 UTC",
     "version_id": "222d3f6b-6efc-4b9f-a835-487987a7fb1d",
-    "envio_id": "3469cc81-64e4-4570-ad80-582ef83883de"
+    "envio_id": "3469cc81-64e4-4570-ad80-582ef83883de",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "qferp": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/qferp)"
