@@ -67,11 +67,11 @@
     "apple": "WAITING_FOR_REVIEW"
   },
   "tugroomer": {
-    "estado": "enviada",
+    "estado": "aprobada",
     "fecha": "2026-12-01 20:55 UTC",
     "version_id": "be671995-0b82-4839-ba38-7a9e17005d2c",
     "envio_id": "33d13fec-4fbb-4759-a075-bfcfdf9f532c",
-    "apple": "WAITING_FOR_REVIEW"
+    "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuguarderia": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/tuguarderia)"
