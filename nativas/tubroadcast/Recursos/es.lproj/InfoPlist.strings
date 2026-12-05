@@ -1,0 +1,5 @@
+/* TuBroadcast - textos en español (idioma por defecto). La clave es el mismo texto. */
+"NSCameraUsageDescription" = "Para transmitir en vivo el video de la cámara.";
+"NSMicrophoneUsageDescription" = "Para transmitir en vivo el audio del micrófono.";
+"NSPhotoLibraryAddUsageDescription" = "Para guardar las grabaciones en la Galería.";
+"NSLocalNetworkUsageDescription" = "Para enviar el video a vMix u OBS en la misma red.";

@@ -14,6 +14,7 @@ targets:
     sources:
       - Sources
       - Assets.xcassets
+      - Recursos
     dependencies:
       - package: HaishinKit
         product: HaishinKit
@@ -29,6 +30,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: es
+        CFBundleLocalizations: [es, en]
         LSRequiresIPhoneOS: true
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:

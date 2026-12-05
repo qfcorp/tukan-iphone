@@ -88,6 +88,7 @@ jobs:
           xcodebuild test -project TuBroadcast.xcodeproj -scheme TuBroadcast \
             -configuration Debug -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath compilado \
+            -testLanguage es -testRegion EC \
             -skipPackagePluginValidation -skipMacroValidation \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual \

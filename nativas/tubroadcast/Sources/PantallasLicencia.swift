@@ -27,7 +27,7 @@ struct PantallaPlanes: View {
                     .font(.footnote)
                 Picker("Celulares", selection: $celulares) {
                     ForEach(InfoProducto.celularesPosibles, id: \.self) { n in
-                        Text(n == 1 ? "1 celular" : "\(n) celulares").tag(n)
+                        Text(n == 1 ? tx("1 celular") : tx("%ld celulares", n)).tag(n)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -80,7 +80,7 @@ struct PantallaPlanes: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(info.titulo + (info.periodo == .anio ? " anual" : info.periodo == .mes ? " mensual" : "")).font(.headline)
+                    Text(info.periodo == .anio ? tx("%@ anual", info.titulo) : info.periodo == .mes ? tx("%@ mensual", info.titulo) : info.titulo).font(.headline)
                     Text(info.textoCelulares).font(.caption).foregroundColor(.secondary)
                 }
                 Spacer()
@@ -95,12 +95,12 @@ struct PantallaPlanes: View {
                     switch await tienda.comprar(p) {
                     case .listo(let r): aviso = r.mensaje
                     case .cancelada: break
-                    case .pendiente: aviso = "La compra está pendiente de aprobación. Cuando se apruebe, el plan se activa solo."
+                    case .pendiente: aviso = tx("La compra está pendiente de aprobación. Cuando se apruebe, el plan se activa solo.")
                     case .error(let m): aviso = m
                     }
                 }
             } label: {
-                Text(info.periodo == .pase ? "Comprar pase" : "Suscribirme")
+                Text(info.periodo == .pase ? tx("Comprar pase") : tx("Suscribirme"))
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -172,8 +172,9 @@ struct SeccionLicencia: View {
 
     static func fecha(_ epoch: Int64) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "es_EC")
-        f.dateFormat = "d 'de' MMMM 'de' yyyy, HH:mm"
+        f.locale = Locale.current
+        f.dateStyle = .long
+        f.timeStyle = .short
         return f.string(from: Date(timeIntervalSince1970: TimeInterval(epoch)))
     }
 }

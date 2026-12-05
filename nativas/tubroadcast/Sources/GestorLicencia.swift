@@ -152,7 +152,7 @@ final class GestorLicencia: ObservableObject {
         var (_, r) = try await panel.enviar("apple_compra", pedido, como: RespuestaCompra.self)
         guard r.ok, let l = r.licencia, !r.token.isEmpty else {
             r.ok = false
-            r.mensaje = Self.textoParaIPhone(r.mensaje, siVacio: "El servidor de Tukán no aceptó la compra. Intenta otra vez.")
+            r.mensaje = Self.textoParaIPhone(r.mensaje, siVacio: tx("El servidor de Tukán no aceptó la compra. Intenta otra vez."))
             return r
         }
         if case .gratis(let motivo) = verificador.verificar(l, dispositivo: dispositivo, ahora: ahoraSeg, ultimoContacto: ahoraSeg) {
@@ -163,7 +163,7 @@ final class GestorLicencia: ObservableObject {
         almacen.guardar(Self.origenApple, Self.claveOrigen)
         almacen.guardar(r.token, "token")
         guardarLicencia(l)
-        r.mensaje = "¡Listo! \(l.plan == "dia" ? "" : "Plan ")\(l.nombrePlan) activo en este iPhone."
+        r.mensaje = l.plan == "dia" ? tx("¡Listo! %@ activo en este iPhone.", l.nombrePlan) : tx("¡Listo! Plan %@ activo en este iPhone.", l.nombrePlan)
         return r
     }
 
@@ -171,24 +171,23 @@ final class GestorLicencia: ObservableObject {
 
     /// Devuelve (ok, mensaje). Si el panel responde 429 se muestra su mensaje tal cual.
     func liberar() async -> (Bool, String) {
-        guard tieneToken else { return (false, "Este celular no tiene una licencia activa.") }
+        guard tieneToken else { return (false, tx("Este celular no tiene una licencia activa.")) }
         do {
             let (http, r) = try await panel.enviar("liberar", PedidoLiberar(dispositivo: dispositivo, token: token),
                                                    como: RespuestaLiberar.self)
             if http == 429 {
-                return (false, Self.textoParaIPhone(r.mensaje, siVacio: "Ya no quedan cambios de celular por ahora."))
+                return (false, Self.textoParaIPhone(r.mensaje, siVacio: tx("Ya no quedan cambios de celular por ahora.")))
             }
             if http == 401 {
                 // El panel ya no reconoce este celular: queda libre igual (vuelve a la versión gratis).
                 borrarLicencia()
-                return (true, Self.textoParaIPhone(r.mensaje, siVacio: "Este celular ya no estaba activado. Volvió a la versión gratis."))
+                return (true, Self.textoParaIPhone(r.mensaje, siVacio: tx("Este celular ya no estaba activado. Volvió a la versión gratis.")))
             }
-            guard r.ok else { return (false, Self.textoParaIPhone(r.mensaje, siVacio: "No se pudo liberar este celular.")) }
+            guard r.ok else { return (false, Self.textoParaIPhone(r.mensaje, siVacio: tx("No se pudo liberar este celular."))) }
             borrarLicencia()
             // Texto propio: el del panel nombra el código del paquete, que en iPhone no se usa.
-            var texto = "Listo. Este celular quedó libre y volvió a la versión gratis. "
-                + "Para usar el plan en otro iPhone, abre TuBroadcast allí con la misma cuenta de Apple y toca «Restaurar compras»."
-            if let n = r.cambios_restantes { texto += "\nCambios de celular que te quedan: \(n)." }
+            var texto = tx("Listo. Este celular quedó libre y volvió a la versión gratis. Para usar el plan en otro iPhone, abre TuBroadcast allí con la misma cuenta de Apple y toca «Restaurar compras».")
+            if let n = r.cambios_restantes { texto += "\n" + tx("Cambios de celular que te quedan: %ld.", n) }
             return (true, texto)
         } catch {
             return (false, error.localizedDescription)
@@ -205,7 +204,7 @@ final class GestorLicencia: ObservableObject {
             let (http, r) = try await panel.enviar("latido", pedido, como: RespuestaLatido.self)
             if http == 401 {
                 borrarLicencia()
-                mensaje = "Este celular ya no está activado. Volvió a la versión gratis."
+                mensaje = tx("Este celular ya no está activado. Volvió a la versión gratis.")
                 return
             }
             if r.ok {

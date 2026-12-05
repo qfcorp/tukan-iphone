@@ -73,7 +73,7 @@ struct TuBroadcastApp: App {
             .onOpenURL { url in
                 // tubroadcast://set/v1?... o larix://set/v1?... (configuracion por QR o enlace)
                 let n = ajustes.importarEnlace(url)
-                motor.aviso = n > 0 ? "Se cargaron \(n) conexiones" : "El enlace no trae conexiones"
+                motor.aviso = n > 0 ? tx("Se cargaron %ld conexiones", n) : tx("El enlace no trae conexiones")
             }
         }
     }

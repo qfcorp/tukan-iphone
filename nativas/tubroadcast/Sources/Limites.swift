@@ -34,7 +34,7 @@ struct Limites: Equatable {
         let alto = max(24, min(tamano.width, tamano.height) * 0.07)
         return (alto, tamano.width * 0.13, tamano.height * 0.06)
     }
-    static let avisoCorte = "La versión gratis transmite hasta 5 minutos. Activa un plan para seguir."
+    static let avisoCorte = tx("La versión gratis transmite hasta 5 minutos. Activa un plan para seguir.")
 
     /// Límites para una conexión según la licencia.
     static func para(tipoConexion: String, estado: EstadoLicencia) -> Limites {

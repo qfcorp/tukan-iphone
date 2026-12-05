@@ -37,7 +37,7 @@ struct PantallaCamara: View {
                             .shadow(radius: 3)
                             .padding(.trailing, 18)
                             .padding(.bottom, 190)
-                            .accessibilityLabel("Marca de agua TuBroadcast de la versión gratis")
+                            .accessibilityLabel(Text("Marca de agua TuBroadcast de la versión gratis"))
                     }
                 }
                 .allowsHitTesting(false)
@@ -85,10 +85,10 @@ struct PantallaCamara: View {
                         Circle()
                             .fill(motor.enVivo ? Color.red : Color.white)
                             .frame(width: 78, height: 78)
-                            .overlay(Text(motor.enVivo ? "PARAR" : (motor.conectando ? "..." : "EN VIVO"))
+                            .overlay(Text(motor.enVivo ? tx("PARAR") : (motor.conectando ? "..." : tx("EN VIVO")))
                                 .font(.caption.bold()).foregroundColor(motor.enVivo ? .white : .black))
                     }
-                    .accessibilityLabel(motor.enVivo ? "Parar transmisión" : "Empezar transmisión")
+                    .accessibilityLabel(motor.enVivo ? tx("Parar transmisión") : tx("Empezar transmisión"))
                     botonRedondo("arrow.triangle.2.circlepath.camera.fill", "Cambiar cámara") { motor.cambiarCamara(ajustes) }
                 }
                 .padding(.bottom, 8)
@@ -132,19 +132,19 @@ struct PantallaCamara: View {
 
     private var textoRestante: String {
         guard let r = motor.restanteGratis else { return "" }
-        return String(format: " · gratis: quedan %d:%02d", r / 60, r % 60)
+        return tx(" · gratis: quedan %ld:%02ld", r / 60, r % 60)
     }
 
     private var etiquetaEstado: some View {
         HStack(spacing: 6) {
             Circle().fill(motor.enVivo ? Color.red : (motor.conectando ? Color.orange : Color.gray)).frame(width: 10, height: 10)
-            Text(motor.enVivo ? "EN VIVO \(motor.tiempoTexto)\(textoRestante)" : (motor.conectando ? "Conectando..." : "Listo"))
+            Text(motor.enVivo ? tx("EN VIVO %@%@", motor.tiempoTexto, textoRestante) : (motor.conectando ? tx("Conectando...") : tx("Listo")))
                 .font(.subheadline.bold())
         }
         .padding(8).background(.black.opacity(0.5)).cornerRadius(8)
     }
 
-    private func botonRedondo(_ icono: String, _ nombre: String, _ accion: @escaping () -> Void) -> some View {
+    private func botonRedondo(_ icono: String, _ nombre: LocalizedStringKey, _ accion: @escaping () -> Void) -> some View {
         Button(action: accion) {
             Image(systemName: icono).font(.title2).frame(width: 52, height: 52)
                 .background(.black.opacity(0.5)).clipShape(Circle())
@@ -178,7 +178,7 @@ struct PantallaAjustes: View {
                     }
                     .onDelete { ajustes.conexiones.remove(atOffsets: $0) }
                     Button("Agregar conexión") {
-                        editando = Conexion(nombre: "Conexión \(ajustes.conexiones.count + 1)", url: "srt://")
+                        editando = Conexion(nombre: tx("Conexión %ld", ajustes.conexiones.count + 1), url: "srt://")
                     }
                 }
                 Section("Video") {

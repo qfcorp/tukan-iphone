@@ -67,3 +67,10 @@ Campos de `app.json`: `nombre`, `nombre_corto` (lo que sale debajo del ícono), 
 | `NOTAS.md` | Bloc de notas: plan, lo hecho y lo que falta |
 
 > **Regla siempre:** en las apps de iPhone no se muestran precios ni botones o enlaces de pago, y los textos de la ficha, la guía y el manual no hablan de eso.
+
+## Idiomas (español por defecto, inglés)
+- El idioma de lo que se ve dentro de cada app lo decide la web. Aquí solo se traducen las partes nativas:
+  `plantilla/Recursos/{es,en}.lproj/Localizable.strings` (sin conexión / reintentar), los avisos de permisos
+  (`herramientas/generar.py`, diccionario `PERMISOS_EN`) y TuBroadcast nativa (`nativas/tubroadcast/Recursos/`).
+- Para agregar un texto de TuBroadcast: escribirlo con `tx("texto en español")` (o en una vista de SwiftUI), ponerlo en
+  `es.lproj` y `en.lproj` y correr `python3 nativas/tubroadcast/comprobar_textos.py`.

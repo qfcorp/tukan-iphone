@@ -5,8 +5,8 @@ import HaishinKit
 import UIKit
 
 enum Permisos {
-    static let avisoSinCamara = "TuBroadcast no tiene permiso para usar la cámara. Ábrelo en Ajustes del iPhone → TuBroadcast → Cámara."
-    static let avisoSinMicrofono = "TuBroadcast no tiene permiso para usar el micrófono. Ábrelo en Ajustes del iPhone → TuBroadcast → Micrófono."
+    static let avisoSinCamara = tx("TuBroadcast no tiene permiso para usar la cámara. Ábrelo en Ajustes del iPhone → TuBroadcast → Cámara.")
+    static let avisoSinMicrofono = tx("TuBroadcast no tiene permiso para usar el micrófono. Ábrelo en Ajustes del iPhone → TuBroadcast → Micrófono.")
 
     /// true si el aviso es de permisos (para mostrar el botón «Abrir Ajustes»).
     static func esAvisoDePermiso(_ aviso: String?) -> Bool {
@@ -55,17 +55,17 @@ enum Permisos {
         if let e = error as? MediaMixer.Error {
             switch e {
             case .failedToAttach(let interno): return detalle(interno)
-            case .deviceNotFound: return "no se encontró el dispositivo"
+            case .deviceNotFound: return tx("no se encontró el dispositivo")
             }
         }
         let ns = error as NSError
         if ns.domain == AVFoundationErrorDomain,
            ns.code == AVError.Code.applicationIsNotAuthorizedToUseDevice.rawValue {
-            return "falta el permiso en Ajustes del iPhone"
+            return tx("falta el permiso en Ajustes del iPhone")
         }
         if ns.domain == AVFoundationErrorDomain,
            ns.code == AVError.Code.deviceAlreadyUsedByAnotherSession.rawValue {
-            return "otra app está usando la cámara o el micrófono; ciérrala e intenta de nuevo"
+            return tx("otra app está usando la cámara o el micrófono; ciérrala e intenta de nuevo")
         }
         return "\(ns.localizedDescription) (\(ns.domain) \(ns.code))"
     }

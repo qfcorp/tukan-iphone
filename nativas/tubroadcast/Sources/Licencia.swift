@@ -62,10 +62,10 @@ struct Licencia: Codable, Equatable, Sendable {
 
     static func nombrePlan(_ clave: String) -> String {
         switch clave {
-        case "basico": return "Básico"
-        case "completo": return "Completo"
-        case "dia": return "Pase de 24 horas"
-        case "a_medida": return "A medida"
+        case "basico": return tx("Básico")
+        case "completo": return tx("Completo")
+        case "dia": return tx("Pase de 24 horas")
+        case "a_medida": return tx("A medida")
         default: return clave
         }
     }
@@ -102,11 +102,11 @@ struct VerificadorLicencia {
     ///   - ahora: segundos epoch
     ///   - ultimoContacto: segundos epoch de la última vez que el panel respondió
     func verificar(_ l: Licencia?, dispositivo: String, ahora: Int64, ultimoContacto: Int64) -> EstadoLicencia {
-        guard let l else { return .gratis("Versión gratis. Activa un plan para transmitir sin límites.") }
-        if !firmaCorrecta(l) { return .gratis("La licencia no es válida (firma incorrecta).") }
-        if l.dispositivo != dispositivo { return .gratis("La licencia es de otro celular.") }
-        if ahora > l.vence { return .gratis(l.plan == "dia" ? "El pase de 24 horas terminó." : "El plan venció. Renueva tu plan.") }
-        if ahora - ultimoContacto > l.maxSinConexionSeg { return .gratis("Conéctate a internet para confirmar tu licencia.") }
+        guard let l else { return .gratis(tx("Versión gratis. Activa un plan para transmitir sin límites.")) }
+        if !firmaCorrecta(l) { return .gratis(tx("La licencia no es válida (firma incorrecta).")) }
+        if l.dispositivo != dispositivo { return .gratis(tx("La licencia es de otro celular.")) }
+        if ahora > l.vence { return .gratis(l.plan == "dia" ? tx("El pase de 24 horas terminó.") : tx("El plan venció. Renueva tu plan.")) }
+        if ahora - ultimoContacto > l.maxSinConexionSeg { return .gratis(tx("Conéctate a internet para confirmar tu licencia.")) }
         return .valida(l)
     }
 }

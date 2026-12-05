@@ -1,0 +1,5 @@
+/* TuBroadcast - texts in English. The key is the Spanish text. */
+"NSCameraUsageDescription" = "To stream live video from the camera.";
+"NSMicrophoneUsageDescription" = "To stream live audio from the microphone.";
+"NSPhotoLibraryAddUsageDescription" = "To save recordings to the Photos library.";
+"NSLocalNetworkUsageDescription" = "To send video to vMix or OBS on the same network.";

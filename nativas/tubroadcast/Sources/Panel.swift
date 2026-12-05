@@ -101,8 +101,8 @@ enum ErrorPanel: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .sinConexion: return "No se pudo conectar con el servidor de Tukán. Revisa tu internet e intenta otra vez."
-        case .respuestaRara(let c): return "El servidor de Tukán respondió algo inesperado (\(c)). Intenta en un momento."
+        case .sinConexion: return tx("No se pudo conectar con el servidor de Tukán. Revisa tu internet e intenta otra vez.")
+        case .respuestaRara(let c): return tx("El servidor de Tukán respondió algo inesperado (%ld). Intenta en un momento.", c)
         }
     }
 }

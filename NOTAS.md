@@ -224,6 +224,15 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
   Pide la clave una vez (8+), salta lo no instalado, no corre programas viejos (sin REVISOR_CLAVE), nunca imprime la clave; resumen OK / NO INSTALADO / VIEJO / ERROR.
   Prueba simulada: `bash herramientas/pruebas/probar_clave_revisor.sh` (22 bien).
 
+- 4 dic 2026: **idiomas de las partes nativas** (español por defecto, inglés). Los cascarones solo cambian el texto que sale
+  fuera de la web: «Sin conexión a internet» y «Reintentar» (`plantilla/Recursos/{es,en}.lproj/Localizable.strings`) y los avisos
+  de permisos (`InfoPlist.strings` que arma `herramientas/generar.py` con `PERMISOS_EN`; si un permiso nuevo no está en el
+  diccionario sale en español). **TuBroadcast nativa**: ~130 textos con `tx("texto en español")` (`Sources/Textos.swift`) y las
+  vistas de SwiftUI; traducciones en `nativas/tubroadcast/Recursos/{es,en}.lproj/` y 4 permisos en `InfoPlist.strings`.
+  Revisión sin Mac: `python3 nativas/tubroadcast/comprobar_textos.py` (claves es/en iguales, marcadores %@ %ld, nada sin traducir).
+  Las pruebas de Xcode corren con `-testLanguage es -testRegion EC` para que los textos de las pruebas sigan en español.
+  **No se pudo compilar** (sin Mac aquí): la sintaxis se revisó a mano y se compila en GitHub al subir. Falta: fr/pt/it.
+
 - 28 nov 2026: agregadas **TuConsultorio, TuGym y TuCondominio** (25 apps en total): `app.json`, ícono, ficha con `esperar`, textos y pasos para App Store Connect. Sin enviar.
 
 - 27 nov 2026: **TuBroadcast 1.0.1** tras el rechazo de Apple (3.1.1 y 2.1(b)) de la 1.0.0 build 12: se quitó por completo la

@@ -47,6 +47,7 @@ final class Motor: ObservableObject {
         let posicion: AVCaptureDevice.Position = frontal ? .front : .back
         let camara = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: posicion)
         var problemas: [String] = []
+        var camaraFallo = false
         #if !targetEnvironment(simulator)
         let conCamara = await Permisos.conceder(.video)
         let conMicro = await Permisos.conceder(.audio)
@@ -63,24 +64,25 @@ final class Motor: ObservableObject {
                 }
                 try? await mixer.setFrameRate(Float64(ajustes.fps))
             } catch {
-                problemas.append("cámara: \(Permisos.detalle(error))")
+                camaraFallo = true
+                problemas.append(tx("cámara: %@", Permisos.detalle(error)))
             }
         }
         if conMicro {
             do {
                 try await mixer.attachAudio(AVCaptureDevice.default(for: .audio))
             } catch {
-                problemas.append("micrófono: \(Permisos.detalle(error))")
+                problemas.append(tx("micrófono: %@", Permisos.detalle(error)))
             }
         }
         if !problemas.isEmpty, aviso == nil {
-            aviso = "No se pudo abrir " + problemas.joined(separator: " · ")
+            aviso = tx("No se pudo abrir %@", problemas.joined(separator: " · "))
         }
         await mixer.startRunning()
         if let vista { await mixer.addOutput(vista) }
-        camaraLista = conCamara && camara != nil && problemas.allSatisfy { !$0.hasPrefix("cámara") }
+        camaraLista = conCamara && camara != nil && !camaraFallo
         #if !targetEnvironment(simulator)
-        if camara == nil, aviso == nil { aviso = "Este equipo no tiene cámara disponible." }
+        if camara == nil, aviso == nil { aviso = tx("Este equipo no tiene cámara disponible.") }
         #endif
     }
 
@@ -110,11 +112,11 @@ final class Motor: ObservableObject {
     /// Empieza a transmitir a la conexion activa, con los limites de la licencia (gratis o plan).
     func transmitir(_ ajustes: Ajustes, limites: Limites) {
         guard let conexion = ajustes.conexionActiva else {
-            aviso = "Primero agregue una conexión en Ajustes."
+            aviso = tx("Primero agregue una conexión en Ajustes.")
             return
         }
         if let problema = conexion.problema { aviso = problema; return }
-        guard let url = conexion.direccionFinal else { aviso = "La dirección no es válida."; return }
+        guard let url = conexion.direccionFinal else { aviso = tx("La dirección no es válida."); return }
         let orientacion = Motor.orientacionActual()
         let vertical = orientacion == .portrait || orientacion == .portraitUpsideDown
         let tamano = limites.tamanoVideo(pedida: ajustes.resolucion, vertical: vertical)
@@ -124,7 +126,7 @@ final class Motor: ObservableObject {
                 await mixer.setVideoOrientation(orientacion)
                 await ponerMarcaDeAgua(limites.marcaDeAgua, tamano: tamano)
                 guard let s = try await StreamSessionBuilderFactory.shared.make(url).setMode(.publish).build() else {
-                    aviso = "No se pudo preparar la conexión \(conexion.tipo)."
+                    aviso = tx("No se pudo preparar la conexión %@.", conexion.tipo)
                     return
                 }
                 sesion = s
@@ -143,11 +145,11 @@ final class Motor: ObservableObject {
                 try await s.connect { [weak self] in
                     Task { @MainActor in
                         guard let self, !self.cerrando, self.sesion != nil, self.aviso == nil else { return }
-                        self.aviso = "Se cortó la conexión con el destino."
+                        self.aviso = tx("Se cortó la conexión con el destino.")
                     }
                 }
             } catch {
-                aviso = "No se pudo conectar: \(error.localizedDescription)"
+                aviso = tx("No se pudo conectar: %@", error.localizedDescription)
                 await detenerSesion()
             }
         }

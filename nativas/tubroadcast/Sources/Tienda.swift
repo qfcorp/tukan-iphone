@@ -42,29 +42,29 @@ struct InfoProducto: Equatable {
 
     var titulo: String {
         switch tipo {
-        case .basico: return "Básico"
-        case .completo: return "Completo"
-        case .pase24: return "Pase de 24 horas"
+        case .basico: return tx("Básico")
+        case .completo: return tx("Completo")
+        case .pase24: return tx("Pase de 24 horas")
         }
     }
 
     var descripcion: String {
         switch tipo {
-        case .basico: return "RTMP y RTMPS sin límites: YouTube, Facebook, Kick, Twitch o tu servidor. Hasta 1080p y sin marca de agua."
-        case .completo: return "RTMP, RTMPS y SRT sin límites (vMix, OBS y cualquier receptor SRT). Hasta 1080p y sin marca de agua."
-        case .pase24: return "Todo sin límites durante 24 horas. Un solo pago, no se renueva."
+        case .basico: return tx("RTMP y RTMPS sin límites: YouTube, Facebook, Kick, Twitch o tu servidor. Hasta 1080p y sin marca de agua.")
+        case .completo: return tx("RTMP, RTMPS y SRT sin límites (vMix, OBS y cualquier receptor SRT). Hasta 1080p y sin marca de agua.")
+        case .pase24: return tx("Todo sin límites durante 24 horas. Un solo pago, no se renueva.")
         }
     }
 
     var textoPeriodo: String {
         switch periodo {
-        case .mes: return "al mes"
-        case .anio: return "al año"
-        case .pase: return "un solo pago"
+        case .mes: return tx("al mes")
+        case .anio: return tx("al año")
+        case .pase: return tx("un solo pago")
         }
     }
 
-    var textoCelulares: String { celulares == 1 ? "1 celular" : "\(celulares) celulares" }
+    var textoCelulares: String { celulares == 1 ? tx("1 celular") : tx("%ld celulares", celulares) }
 
     /// Orden en la pantalla: Básico mes, Básico año, Completo mes, Completo año, Pase.
     var orden: Int {
@@ -114,9 +114,9 @@ final class Tienda: ObservableObject {
         defer { cargando = false }
         do {
             productos = try await Product.products(for: InfoProducto.todos)
-            if productos.isEmpty && avisar { aviso = "No se pudieron cargar los planes. Revisa tu internet e intenta otra vez." }
+            if productos.isEmpty && avisar { aviso = tx("No se pudieron cargar los planes. Revisa tu internet e intenta otra vez.") }
         } catch {
-            if avisar { aviso = "No se pudieron cargar los planes: \(error.localizedDescription)" }
+            if avisar { aviso = tx("No se pudieron cargar los planes: %@", error.localizedDescription) }
         }
     }
 
@@ -134,10 +134,10 @@ final class Tienda: ObservableObject {
             case .pending:
                 return .pendiente
             @unknown default:
-                return .error("La compra no se completó.")
+                return .error(tx("La compra no se completó."))
             }
         } catch {
-            return .error("La compra no se completó: \(error.localizedDescription)")
+            return .error(tx("La compra no se completó: %@", error.localizedDescription))
         }
     }
 
@@ -145,10 +145,10 @@ final class Tienda: ObservableObject {
     /// Si no hay internet NO se termina: StoreKit la vuelve a entregar y se reintenta.
     func procesar(_ verificacion: VerificationResult<StoreKit.Transaction>) async -> ResultadoCompra {
         guard case .verified(let t) = verificacion else {
-            return .error("Apple no pudo verificar la compra. Intenta otra vez.")
+            return .error(tx("Apple no pudo verificar la compra. Intenta otra vez."))
         }
-        guard InfoProducto.de(t.productID) != nil else { await t.finish(); return .error("Producto desconocido.") }
-        if t.revocationDate != nil { await t.finish(); return .error("Esta compra fue reembolsada o cancelada.") }
+        guard InfoProducto.de(t.productID) != nil else { await t.finish(); return .error(tx("Producto desconocido.")) }
+        if t.revocationDate != nil { await t.finish(); return .error(tx("Esta compra fue reembolsada o cancelada.")) }
         do {
             let r = try await gestor.registrarCompraApple(jws: verificacion.jwsRepresentation)
             if r.ok {
@@ -156,10 +156,9 @@ final class Tienda: ObservableObject {
                 ultimaCompra = r
                 return .listo(r)
             }
-            return .error(r.mensaje.isEmpty ? "El servidor de Tukán no aceptó la compra." : r.mensaje)
+            return .error(r.mensaje.isEmpty ? tx("El servidor de Tukán no aceptó la compra.") : r.mensaje)
         } catch {
-            return .error("Tu pago está hecho, pero no se pudo conectar con el servidor de Tukán. "
-                          + "Abre la app con internet y toca «Restaurar compras».")
+            return .error(tx("Tu pago está hecho, pero no se pudo conectar con el servidor de Tukán. Abre la app con internet y toca «Restaurar compras»."))
         }
     }
 
@@ -168,7 +167,7 @@ final class Tienda: ObservableObject {
         trabajando = true
         defer { trabajando = false }
         do { try await AppStore.sync() } catch {
-            return "No se pudo hablar con Apple: \(error.localizedDescription)"
+            return tx("No se pudo hablar con Apple: %@", error.localizedDescription)
         }
         var ultima: VerificationResult<StoreKit.Transaction>?
         for await v in StoreKit.Transaction.currentEntitlements {
@@ -179,12 +178,12 @@ final class Tienda: ObservableObject {
         }
         await revisarPendientes()
         guard let ultima else {
-            return gestor.estado.esValida ? "Tu licencia está activa." : "No encontramos compras vigentes con esta cuenta de Apple."
+            return gestor.estado.esValida ? tx("Tu licencia está activa.") : tx("No encontramos compras vigentes con esta cuenta de Apple.")
         }
         switch await procesar(ultima) {
-        case .listo(let r): return r.mensaje.isEmpty ? "Compras restauradas." : r.mensaje
+        case .listo(let r): return r.mensaje.isEmpty ? tx("Compras restauradas.") : r.mensaje
         case .error(let m): return m
-        default: return "Compras restauradas."
+        default: return tx("Compras restauradas.")
         }
     }
 
@@ -209,7 +208,7 @@ final class Tienda: ObservableObject {
     func gestionarSuscripcion() async {
         guard let escena = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first else { return }
         do { try await AppStore.showManageSubscriptions(in: escena) } catch {
-            aviso = "No se pudo abrir la administración de suscripciones: \(error.localizedDescription)"
+            aviso = tx("No se pudo abrir la administración de suscripciones: %@", error.localizedDescription)
         }
     }
 }
