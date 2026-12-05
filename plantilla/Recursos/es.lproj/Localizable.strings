@@ -1,0 +1,11 @@
+/* Textos nativos de la app de iPhone (plantilla de los programas Tukán). Español = idioma por defecto. */
+"sin_internet_titulo" = "Sin conexión a internet";
+"sin_internet_texto" = "Revisa tu conexión y vuelve a intentar.";
+"reintentar" = "Reintentar";
+"alerta_ok" = "OK";
+"alerta_cancelar" = "Cancelar";
+"alerta_aceptar" = "Aceptar";
+"tienda_accion_desconocida" = "Acción desconocida.";
+"tienda_producto_no_disponible" = "Este producto no está disponible en la App Store.";
+"tienda_respuesta_desconocida" = "Respuesta desconocida de la App Store.";
+"tienda_transaccion_no_valida" = "Transacción no válida.";

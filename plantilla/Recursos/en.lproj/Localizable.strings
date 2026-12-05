@@ -1,0 +1,11 @@
+/* Native texts of the iPhone app (template for the Tukán programs). */
+"sin_internet_titulo" = "No internet connection";
+"sin_internet_texto" = "Check your connection and try again.";
+"reintentar" = "Retry";
+"alerta_ok" = "OK";
+"alerta_cancelar" = "Cancel";
+"alerta_aceptar" = "OK";
+"tienda_accion_desconocida" = "Unknown action.";
+"tienda_producto_no_disponible" = "This product is not available on the App Store.";
+"tienda_respuesta_desconocida" = "Unknown response from the App Store.";
+"tienda_transaccion_no_valida" = "Invalid transaction.";

@@ -18,6 +18,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import unicodedata
 import urllib.request
 import zlib
 from urllib.parse import urljoin
@@ -49,6 +50,50 @@ def leer_config(app):
     if not cfg["url"].startswith("https://"):
         error("la url debe empezar con https://")
     return cfg
+
+
+# Textos de los permisos de iPhone en inglés (InfoPlist.strings de en.lproj). Clave: el texto en español de apps/<app>/app.json
+# (sin tildes ni mayúsculas distintas; ver normalizar). Si un programa trae un texto nuevo, agregarlo aquí o poner
+# "permisos_en" en su app.json (mismas claves: camara, fotos, ubicacion).
+PERMISOS_EN = {
+    "para tomar fotos y adjuntarlas a los registros.": "To take photos and attach them to records.",
+    "para adjuntar fotos y documentos.": "To attach photos and documents.",
+    "para registrar el lugar de cada entrega.": "To record the location of each delivery.",
+    "para registrar el lugar de las guias y entregas.": "To record the location of waybills and deliveries.",
+    "para tomar fotos de equipos, recibos y documentos del evento.": "To take photos of equipment, receipts and event documents.",
+    "para registrar el lugar del evento y de los vehiculos.": "To record the location of the event and the vehicles.",
+    "para tomar la foto del recibo, de la gasolinera o del vehiculo.": "To take a photo of the receipt, the gas station or the vehicle.",
+    "para adjuntar fotos de recibos y del vehiculo.": "To attach photos of receipts and the vehicle.",
+    "para registrar el recorrido y las gasolineras.": "To record the route and the gas stations.",
+    "para leer codigos qr de visitantes y adjuntar fotos a los registros.": "To read visitors' QR codes and attach photos to records.",
+    "para marcar los puntos de control de las rondas del guardia.": "To mark the checkpoints of the guard's rounds.",
+    "para tomar fotos del dron, del sitio de vuelo y de los documentos.": "To take photos of the drone, the flight site and documents.",
+    "para adjuntar fotos y documentos de los vuelos.": "To attach photos and documents of the flights.",
+    "para registrar el lugar del vuelo.": "To record the flight location.",
+    "para tomar fotos, leer codigos qr y adjuntarlos a los registros.": "To take photos, read QR codes and attach them to records.",
+    "para mostrar la ubicacion del local.": "To show the location of the store.",
+    "para mostrar la ubicacion del taller.": "To show the location of the workshop.",
+    "para mostrar las gasolineras cercanas.": "To show nearby gas stations.",
+}
+
+
+def normalizar(texto):
+    """Minúsculas y sin tildes, para comparar textos de permisos."""
+    base = unicodedata.normalize("NFD", texto.strip().lower())
+    return "".join(c for c in base if unicodedata.category(c) != "Mn")
+
+
+def permiso_en(cfg, clave):
+    """Texto en inglés de un permiso (camara, fotos, ubicacion), o None si no hay traducción."""
+    propio = cfg.get("permisos_en", {}).get(clave)
+    if propio:
+        return propio
+    return PERMISOS_EN.get(normalizar(cfg.get("permisos", {}).get(clave, "")))
+
+
+def comillas_strings(texto):
+    """Texto para un archivo .strings: entre comillas, con \\ \" y saltos de línea escapados."""
+    return '"' + texto.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
 
 def bajar(url, limite=5_000_000):
@@ -154,6 +199,9 @@ def main():
         shutil.rmtree(salida)
     fuentes = os.path.join(salida, "Sources")
     shutil.copytree(os.path.join(RAIZ, "plantilla", "Sources"), fuentes)
+    # Textos nativos en cada idioma (es = por defecto, en): Recursos/<idioma>.lproj/Localizable.strings
+    recursos = os.path.join(salida, "Recursos")
+    shutil.copytree(os.path.join(RAIZ, "plantilla", "Recursos"), recursos)
 
     with open(os.path.join(fuentes, "Config.swift"), "w", encoding="utf-8") as f:
         f.write("// Generado por herramientas/generar.py desde apps/%s/app.json - no editar a mano.\n" % app)
@@ -212,6 +260,25 @@ def main():
         info["NSPhotoLibraryUsageDescription"] = permisos["fotos"]
     if permisos.get("ubicacion"):
         info["NSLocationWhenInUseUsageDescription"] = permisos["ubicacion"]
+    info["CFBundleLocalizations"] = ["es", "en"]
+
+    # Permisos en cada idioma: Recursos/<idioma>.lproj/InfoPlist.strings (el Info.plist trae el español por defecto)
+    claves_info = {"camara": ["NSCameraUsageDescription", "NSMicrophoneUsageDescription"],
+                   "fotos": ["NSPhotoLibraryUsageDescription"],
+                   "ubicacion": ["NSLocationWhenInUseUsageDescription"]}
+    for idioma in ("es", "en"):
+        lineas = []
+        for clave, nombres_info in claves_info.items():
+            if not permisos.get(clave):
+                continue
+            texto = permisos[clave] if idioma == "es" else permiso_en(cfg, clave)
+            if texto is None:
+                print("  aviso: sin traducción al inglés del permiso '%s' (%s); en inglés se verá en español" % (clave, permisos[clave]))
+                texto = permisos[clave]
+            for nombre_info in nombres_info:
+                lineas.append("%s = %s;" % (comillas_strings(nombre_info), comillas_strings(texto)))
+        with open(os.path.join(recursos, idioma + ".lproj", "InfoPlist.strings"), "w", encoding="utf-8") as f:
+            f.write("\n".join(lineas) + ("\n" if lineas else ""))
 
     # Color de la pantalla de arranque
     color_dir = os.path.join(activos, "ColorFondo.colorset")
@@ -228,7 +295,7 @@ def main():
         "targets": {cfg["producto"]: {
             "type": "application",
             "platform": "iOS",
-            "sources": ["Sources", "Assets.xcassets"],
+            "sources": ["Sources", "Assets.xcassets", "Recursos"],
             "info": {"path": "Info.plist", "properties": info},
             "settings": {"base": {
                 "PRODUCT_BUNDLE_IDENTIFIER": cfg["bundle_id"],

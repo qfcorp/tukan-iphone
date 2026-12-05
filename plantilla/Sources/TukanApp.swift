@@ -40,10 +40,10 @@ struct SinInternet: View {
     var body: some View {
         VStack(spacing: 16) {
             Image(systemName: "wifi.slash").font(.system(size: 48))
-            Text("Sin conexión a internet").font(.title3.bold())
-            Text("Revisa tu conexión y vuelve a intentar.")
+            Text("sin_internet_titulo").font(.title3.bold())
+            Text("sin_internet_texto")
                 .multilineTextAlignment(.center)
-            Button("Reintentar", action: reintentar)
+            Button("reintentar", action: reintentar)
                 .buttonStyle(.borderedProminent)
                 .tint(.white)
                 .foregroundColor(Color(hex: Config.colorFondo))
@@ -218,15 +218,15 @@ struct VistaWeb: UIViewRepresentable {
         func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage mensaje: String,
                      initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
             let aviso = UIAlertController(title: nil, message: mensaje, preferredStyle: .alert)
-            aviso.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            aviso.addAction(UIAlertAction(title: NSLocalizedString("alerta_ok", comment: ""), style: .default) { _ in completionHandler() })
             Self.presentar(aviso, otherwise: completionHandler)
         }
 
         func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage mensaje: String,
                      initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
             let aviso = UIAlertController(title: nil, message: mensaje, preferredStyle: .alert)
-            aviso.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in completionHandler(false) })
-            aviso.addAction(UIAlertAction(title: "Aceptar", style: .default) { _ in completionHandler(true) })
+            aviso.addAction(UIAlertAction(title: NSLocalizedString("alerta_cancelar", comment: ""), style: .cancel) { _ in completionHandler(false) })
+            aviso.addAction(UIAlertAction(title: NSLocalizedString("alerta_aceptar", comment: ""), style: .default) { _ in completionHandler(true) })
             Self.presentar(aviso) { completionHandler(false) }
         }
 

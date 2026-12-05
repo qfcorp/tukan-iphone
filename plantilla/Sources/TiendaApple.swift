@@ -55,7 +55,7 @@ final class PuenteTienda: NSObject, WKScriptMessageHandlerWithReply {
         case "restaurar":
             return await restaurar()
         default:
-            return ["ok": false, "estado": "error", "mensaje": "Acción desconocida."]
+            return ["ok": false, "estado": "error", "mensaje": NSLocalizedString("tienda_accion_desconocida", comment: "")]
         }
     }
 
@@ -81,7 +81,7 @@ final class PuenteTienda: NSObject, WKScriptMessageHandlerWithReply {
             var producto = productos[id]
             if producto == nil { producto = try await Product.products(for: [id]).first }
             guard let producto else {
-                return ["ok": false, "estado": "error", "mensaje": "Este producto no está disponible en la App Store."]
+                return ["ok": false, "estado": "error", "mensaje": NSLocalizedString("tienda_producto_no_disponible", comment: "")]
             }
             var opciones: Set<Product.PurchaseOption> = []
             if let cuenta, let uuid = UUID(uuidString: cuenta) { opciones.insert(.appAccountToken(uuid)) }
@@ -96,7 +96,7 @@ final class PuenteTienda: NSObject, WKScriptMessageHandlerWithReply {
             case .pending:
                 return ["ok": false, "estado": "pendiente"]
             @unknown default:
-                return ["ok": false, "estado": "error", "mensaje": "Respuesta desconocida de la App Store."]
+                return ["ok": false, "estado": "error", "mensaje": NSLocalizedString("tienda_respuesta_desconocida", comment: "")]
             }
         } catch {
             return ["ok": false, "estado": "error", "mensaje": error.localizedDescription]
@@ -115,7 +115,7 @@ final class PuenteTienda: NSObject, WKScriptMessageHandlerWithReply {
     }
 
     private func terminar(_ id: String) async -> [String: Any] {
-        guard let n = UInt64(id) else { return ["ok": false, "estado": "error", "mensaje": "Transacción no válida."] }
+        guard let n = UInt64(id) else { return ["ok": false, "estado": "error", "mensaje": NSLocalizedString("tienda_transaccion_no_valida", comment: "")] }
         if let t = porTerminar.removeValue(forKey: n) {
             await t.finish()
             return ["ok": true]
