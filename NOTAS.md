@@ -209,6 +209,9 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 7 dic 2026: **TuAcademia rechazada el 6 dic por 2.1**: Apple no pudo entrar con `revisor.google@tukanec.com` (la clave del servidor «Erp» no era la de App Store Connect). Arreglo: dimi corrió `clave_revisor.sh tuacademia,tuvocalia` en «Erp». Además «Eliminar mi cuenta» dentro de la app (tuacademia PR 8, regla 5.1.1(v); con la cuenta del revisor es simulada) y notas del revisor actualizadas (PR 49). Reenviada con `modo=enviar` (run 47883575945). Cola despausada, issue 48 cerrado.
+  El motivo del rechazo solo se lee en la web de App Store Connect (Revisión de apps → envío → Mensajes); dimi tiene que iniciar sesión en Browser 1.
+
 - 29 nov 2026: **marketing de la App Store** (texto promocional, eventos dentro de la app y páginas personalizadas),
   fuente remota del panel de QF Deportes y borradores de QF Deportes, TuVocalía y Tukán Mensajes. Ver arriba.
 
