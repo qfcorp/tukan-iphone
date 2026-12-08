@@ -149,5 +149,26 @@
     "version_id": "e7a38c22-5c12-48c8-8349-f0eeba73649c",
     "envio_id": "c6985258-8060-43f3-8696-f89fbc4ac9ae",
     "apple": "READY_FOR_DISTRIBUTION"
+  },
+  "tuguarderiainfantil": {
+    "pendiente": "en espera: falta crear la app en App Store Connect, actualizar el servidor (rama claude/project-thread-g1fbu1), correr clave_revisor.sh y que Dimitry grabe el video del revisor"
+  },
+  "tuveterinaria": {
+    "pendiente": "en espera: falta crear el App ID y la app en App Store Connect, el video del revisor y actualizar el servidor (8 dic 2026)"
+  },
+  "tuconsultoriodental": {
+    "pendiente": "en espera: falta crear el App ID y la app en App Store Connect, unir la rama claude/project-thread-g1fbu1 de qfcorp/tuconsultoriodental y actualizar el servidor, correr clave_revisor.sh y grabar el video del revisor"
+  },
+  "tuoptica": {
+    "pendiente": "en espera: falta crear el App ID y la app en App Store Connect, unir la rama claude/project-thread-g1fbu1 de qfcorp/tuoptica y actualizar el servidor, correr clave_revisor.sh y grabar el video del revisor"
+  },
+  "tuabogado": {
+    "pendiente": "en espera: falta crear el App ID y la app en App Store Connect, unir la rama claude/project-thread-g1fbu1 de qfcorp/tuabogado y actualizar el servidor, correr clave_revisor.sh y grabar el video del revisor"
+  },
+  "tutour": {
+    "pendiente": "en espera: falta crear el App ID y la app en App Store Connect, unir la rama claude/project-thread-g1fbu1 de qfcorp/tutour y actualizar el servidor, correr clave_revisor.sh y grabar el video del revisor"
+  },
+  "tuinmobiliaria": {
+    "pendiente": "en espera: falta crear el App ID y la app en App Store Connect, unir la rama claude/project-thread-g1fbu1 de qfcorp/tuinmobiliaria y actualizar el servidor, correr clave_revisor.sh y grabar el video del revisor"
   }
 }
