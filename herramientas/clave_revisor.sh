@@ -48,6 +48,7 @@ tuveterinaria|www|tuveterinaria/deploy/demo_google.php|tuveterinaria/deploy/demo
 tuconsultoriodental|www|tuconsultoriodental/deploy/demo_google.php|tuconsultoriodental/deploy/demo_google.php|
 tuoptica|www|tuoptica/deploy/demo_google.php|tuoptica/deploy/demo_google.php|
 tuabogado|www|tuabogado/deploy/demo_google.php|tuabogado/deploy/demo_google.php|
+tutour|www|tutour/deploy/demo_google.php|tutour/deploy/demo_google.php|
 jdlogistica|root|jdlogistica/deploy/demo_google.php|jdlogistica/deploy/demo_google.php|
 tuacademia|docker|/var/www/tuacademia/app/revisor_google.php|/var/www/tuacademia/app/play.php|tuacademia-php
 tuvocalia|docker|/var/www/ligas/app/revisor_google.php|/var/www/ligas/app/app_android.php|tuvocalia-php"
