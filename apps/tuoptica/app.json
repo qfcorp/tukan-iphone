@@ -1,0 +1,14 @@
+{
+  "nombre": "TuÓptica",
+  "nombre_corto": "TuÓptica",
+  "producto": "TuOptica",
+  "bundle_id": "com.tukansoftware.tuoptica",
+  "url": "https://tuoptica.tukanec.com/?r=inicio&app=ios",
+  "color_fondo": "#8E24AA",
+  "version": "1.0.0",
+  "compilacion": "1",
+  "permisos": {
+    "camara": "Para tomar fotos y adjuntarlas a los registros.",
+    "fotos": "Para adjuntar fotos y documentos."
+  }
+}
