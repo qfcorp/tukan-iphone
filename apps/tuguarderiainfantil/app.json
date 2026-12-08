@@ -1,0 +1,19 @@
+{
+  "nombre": "TuGuardería Infantil",
+  "nombre_corto": "Guardería",
+  "producto": "TuGuarderiaInfantil",
+  "bundle_id": "com.tukansoftware.tuguarderiainfantil",
+  "url": "https://tuguarderiainfantil.tukanec.com/?r=inicio&app=ios",
+  "color_fondo": "#2E9E5B",
+  "version": "1.0.0",
+  "compilacion": "1",
+  "permisos": {
+    "camara": "Para tomar fotos y adjuntarlas a los registros.",
+    "fotos": "Para adjuntar fotos y documentos."
+  },
+  "permisos_en": {
+    "camara": "To scan each child's QR card and take the photos of the day.",
+    "fotos": "To attach photos of the children and documents.",
+    "ubicacion": "So parents can see the daycare van while the driver is on the route."
+  }
+}

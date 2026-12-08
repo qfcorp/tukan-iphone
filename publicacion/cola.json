@@ -24,7 +24,14 @@
     "jdlogistica",
     "tuconsultorio",
     "tugym",
-    "tucondominio"
+    "tucondominio",
+    "tuguarderiainfantil",
+    "tuveterinaria",
+    "tuconsultoriodental",
+    "tuoptica",
+    "tuabogado",
+    "tutour",
+    "tuinmobiliaria"
   ],
   "por_tanda": 3,
   "pausada": false,

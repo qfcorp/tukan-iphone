@@ -43,6 +43,13 @@ tuwhatsapp|www|tuwhatsapp/deploy/demo_google.php|tuwhatsapp/src/DemoGoogle.php|
 tuconsultorio|www|tuconsultorio/deploy/demo_google.php|tuconsultorio/deploy/demo_google.php|
 tugym|www|tugym/deploy/demo_google.php|tugym/deploy/demo_google.php|
 tucondominio|www|tucondominio/deploy/demo_google.php|tucondominio/deploy/demo_google.php|
+tuguarderiainfantil|root|tuguarderiainfantil/db/revisor_google.php|tuguarderiainfantil/db/revisor_google.php|
+tuveterinaria|www|tuveterinaria/deploy/demo_google.php|tuveterinaria/deploy/demo_google.php|
+tuconsultoriodental|www|tuconsultoriodental/deploy/demo_google.php|tuconsultoriodental/deploy/demo_google.php|
+tuoptica|www|tuoptica/deploy/demo_google.php|tuoptica/deploy/demo_google.php|
+tuabogado|www|tuabogado/deploy/demo_google.php|tuabogado/deploy/demo_google.php|
+tutour|www|tutour/deploy/demo_google.php|tutour/deploy/demo_google.php|
+tuinmobiliaria|www|tuinmobiliaria/deploy/demo_google.php|tuinmobiliaria/deploy/demo_google.php|
 jdlogistica|root|jdlogistica/deploy/demo_google.php|jdlogistica/deploy/demo_google.php|
 tuacademia|docker|/var/www/tuacademia/app/revisor_google.php|/var/www/tuacademia/app/play.php|tuacademia-php
 tuvocalia|docker|/var/www/ligas/app/revisor_google.php|/var/www/ligas/app/app_android.php|tuvocalia-php"

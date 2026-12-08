@@ -1,0 +1,14 @@
+{
+  "nombre": "TuAbogado",
+  "nombre_corto": "TuAbogado",
+  "producto": "TuAbogado",
+  "bundle_id": "com.tukansoftware.tuabogado",
+  "url": "https://tuabogado.tukanec.com/?r=inicio&app=ios",
+  "color_fondo": "#8B1E3F",
+  "version": "1.0.0",
+  "compilacion": "1",
+  "permisos": {
+    "camara": "Para tomar fotos y adjuntarlas a los registros.",
+    "fotos": "Para adjuntar fotos y documentos."
+  }
+}

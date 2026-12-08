@@ -1,0 +1,14 @@
+{
+  "nombre": "TuTour",
+  "nombre_corto": "TuTour",
+  "producto": "TuTour",
+  "bundle_id": "com.tukansoftware.tutour",
+  "url": "https://tutour.tukanec.com/?r=inicio&app=ios",
+  "color_fondo": "#C2410C",
+  "version": "1.0.0",
+  "compilacion": "1",
+  "permisos": {
+    "camara": "Para tomar fotos y adjuntarlas a los registros.",
+    "fotos": "Para adjuntar fotos y documentos."
+  }
+}

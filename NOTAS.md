@@ -84,6 +84,13 @@ Módulo para **todas** las apps: `herramientas/marketing_app_store.py` + `.githu
   palabras clave de la ficha (todas las de los borradores existen). Fuente remota saltada: falta `QF_MARKETING_TOKEN`.
   `.gitignore` ahora ignora solo `/pruebas/` de la raíz, para que `herramientas/pruebas/` sí se suba.
 
+## TuGuardería Infantil, TuVeterinaria, TuConsultorio Dental, TuÓptica, TuAbogado, TuTour y TuInmobiliaria (8 dic 2026): listas, SIN enviar
+
+- `apps/<app>/app.json` + `icono.png` (1024), `publicacion/fichas/<app>.json` con `"esperar"`, 5 capturas reales 1320x2868 en `publicacion/capturas/<app>/`, marketing en plantilla y al final de `cola.json` (la cola las salta mientras tengan `esperar`).
+- Textos es/en, privacidad de Apple, edad y pasos para crear el App ID y la app: `appstore/TEXTOS_<APP>.md`. El publicador solo maneja es-MX: el inglés se pega a mano.
+- Cada programa tiene ahora «Eliminar mi cuenta» real dentro de la app (Apple 5.1.1(v); revisor = simulada) y su revisor en `clave_revisor.sh`.
+- **Falta (dimi):** crear App ID + app en App Store Connect (`com.tukansoftware.<app>`), actualizar cada servidor, correr `clave_revisor.sh tuguarderiainfantil,tuveterinaria,tuconsultoriodental,tuoptica,tuabogado,tutour,tuinmobiliaria`, subir a TestFlight con `app=<esas 5>` (no `todas`), grabar el video y ponerlo en `video_revisor`; después quitar `"esperar"`.
+
 ## TuConsultorio, TuGym y TuCondominio (28 nov 2026): fichas listas, SIN enviar
 
 Programas nuevos de la familia Tukán (repos qfcorp/tuconsultorio, tugym, tucondominio). Quedaron **listas para la App Store pero en espera**: no se envió nada a Apple.

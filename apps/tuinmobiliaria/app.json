@@ -1,0 +1,14 @@
+{
+  "nombre": "TuInmobiliaria",
+  "nombre_corto": "TuInmobiliaria",
+  "producto": "TuInmobiliaria",
+  "bundle_id": "com.tukansoftware.tuinmobiliaria",
+  "url": "https://tuinmobiliaria.tukanec.com/?r=inicio&app=ios",
+  "color_fondo": "#1565C0",
+  "version": "1.0.0",
+  "compilacion": "1",
+  "permisos": {
+    "camara": "Para tomar fotos y adjuntarlas a los registros.",
+    "fotos": "Para adjuntar fotos y documentos."
+  }
+}
