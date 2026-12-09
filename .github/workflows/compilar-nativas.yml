@@ -129,5 +129,5 @@ jobs:
         with:
           name: prueba-tubroadcast
           path: pruebas/tubroadcast/
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: ignore
