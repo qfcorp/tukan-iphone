@@ -183,5 +183,5 @@ jobs:
         with:
           name: ipa-${{ matrix.app }}
           path: salidas/${{ matrix.app }}/*.ipa
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: ignore

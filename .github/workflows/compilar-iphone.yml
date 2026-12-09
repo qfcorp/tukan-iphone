@@ -99,5 +99,5 @@ jobs:
         with:
           name: prueba-${{ matrix.app }}
           path: pruebas/${{ matrix.app }}/
-          retention-days: 3
+          retention-days: 1
           if-no-files-found: ignore
