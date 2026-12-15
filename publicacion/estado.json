@@ -111,11 +111,10 @@
     "apple": "READY_FOR_DISTRIBUTION"
   },
   "tuacademia": {
-    "estado": "rechazada",
-    "fecha": "2026-12-07 17:51 UTC",
+    "estado": "enviada",
+    "fecha": "2026-12-15 15:55 UTC",
     "version_id": "222d3f6b-6efc-4b9f-a835-487987a7fb1d",
-    "envio_id": "1d978997-a60c-4dd3-bcab-de6a952e7264",
-    "apple": "REJECTED"
+    "envio_id": "685f5478-da46-43be-b168-a2d0a0f8e5f1"
   },
   "qferp": {
     "pendiente": "faltan las fotos de la app por dentro (minimo 3 en publicacion/capturas/qferp)"
