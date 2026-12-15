@@ -219,6 +219,13 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 - 7 dic 2026: **TuAcademia rechazada el 6 dic por 2.1**: Apple no pudo entrar con `revisor.google@tukanec.com` (la clave del servidor «Erp» no era la de App Store Connect). Arreglo: dimi corrió `clave_revisor.sh tuacademia,tuvocalia` en «Erp». Además «Eliminar mi cuenta» dentro de la app (tuacademia PR 8, regla 5.1.1(v); con la cuenta del revisor es simulada) y notas del revisor actualizadas (PR 49). Reenviada con `modo=enviar` (run 47883575945). Cola despausada, issue 48 cerrado.
   El motivo del rechazo solo se lee en la web de App Store Connect (Revisión de apps → envío → Mensajes); dimi tiene que iniciar sesión en Browser 1.
 
+- 15 dic 2026: **TuAcademia rechazada por Apple (2.1(a))**: no pudieron entrar con las cuentas de Padres y Academia («demo access for all account types»).
+  Arreglo: las notas del revisor (`publicacion/fichas/tuacademia.json`) ahora explican las 4 entradas (academia, profesor, portal de padres, Ver academias)
+  con marcas `{profesor_usuario}`, `{padre_cedula}` y `{padre_pin}`; `publicar_app_store.py` las reemplaza (`pin_padres(clave)` = últimos 6 dígitos de
+  REVISOR_CLAVE, o «2580» si tiene menos de 4; si falta el secreto no se envía). El servidor crea el profesor y el padre de demo con la misma regla.
+  Cola reanudada (`pausada: false`). La tanda NO reenvía sola las «rechazada»: hay que lanzar el workflow con modo `enviar` y app `tuacademia`.
+  Pruebas sin red: `python3 herramientas/pruebas/probar_publicar.py`.
+
 - 29 nov 2026: **marketing de la App Store** (texto promocional, eventos dentro de la app y páginas personalizadas),
   fuente remota del panel de QF Deportes y borradores de QF Deportes, TuVocalía y Tukán Mensajes. Ver arriba.
 
