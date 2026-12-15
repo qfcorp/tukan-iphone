@@ -389,6 +389,33 @@ def demos_revisor():
         return {}
 
 
+PADRE_CEDULA = "0999999999"
+PROFESOR_USUARIO = "profesor.revisor@tukanec.com"
+
+
+def pin_padres(clave):
+    """PIN del portal de padres de la demo: ultimos 6 digitos de REVISOR_CLAVE (en orden);
+    si la clave tiene menos de 4 digitos, "2580". Misma regla que el servidor."""
+    digitos = "".join(c for c in (clave or "") if c in "0123456789")
+    return digitos[-6:] if len(digitos) >= 4 else "2580"
+
+
+def poner_marcas_revisor(notas, f):
+    """Reemplaza {video}, {padre_cedula}, {padre_pin} y {profesor_usuario} en las notas del revisor.
+    Nunca imprime el PIN ni la clave (el repo es publico)."""
+    if "{video}" in notas:
+        # Apple pide un video grabado en un iPhone real (regla 2.1): sin enlace no se envia
+        if not f.get("video_revisor"):
+            raise NoLista("falta el video de la app grabado en el iPhone (\"video_revisor\" en la ficha)")
+        notas = notas.replace("{video}", f["video_revisor"])
+    if "{padre_pin}" in notas:
+        clave = os.environ.get("REVISOR_CLAVE", "")
+        if not clave:
+            raise NoLista("falta el secreto REVISOR_CLAVE para calcular el PIN del portal de padres ({padre_pin} en las notas del revisor)")
+        notas = notas.replace("{padre_pin}", pin_padres(clave))
+    return notas.replace("{padre_cedula}", PADRE_CEDULA).replace("{profesor_usuario}", PROFESOR_USUARIO)
+
+
 def poner_revisor(v, app, f, datos_contacto):
     demos = {}
     try:
@@ -403,12 +430,7 @@ def poner_revisor(v, app, f, datos_contacto):
             attrs.pop("contactPhone")
         else:
             raise NoLista("falta el telefono de contacto para Apple (secreto REVISOR_TELEFONO)")
-    notas = f.get("notas_revisor", "")
-    if "{video}" in notas:
-        # Apple pide un video grabado en un iPhone real (regla 2.1): sin enlace no se envia
-        if not f.get("video_revisor"):
-            raise NoLista("falta el video de la app grabado en el iPhone (\"video_revisor\" en la ficha)")
-        notas = notas.replace("{video}", f["video_revisor"])
+    notas = poner_marcas_revisor(f.get("notas_revisor", ""), f)
     if f.get("no_listada"):
         notas = NOTA_NO_LISTADA + "\n\n" + notas
     attrs["notes"] = notas[:4000]
@@ -445,8 +467,7 @@ def preparar(app, datos_contacto):
     # Apple rechaza si las capturas solo muestran la pantalla de entrar (regla 2.3.3): minimo 3 fotos de la app por dentro
     if len(glob.glob(os.path.join(PUB, "capturas", app, "*.png"))) < MIN_CAPTURAS:
         raise NoLista("faltan las fotos de la app por dentro (minimo %d en publicacion/capturas/%s)" % (MIN_CAPTURAS, app))
-    if "{video}" in f.get("notas_revisor", "") and not f.get("video_revisor"):
-        raise NoLista("falta el video de la app grabado en el iPhone (\"video_revisor\" en la ficha)")
+    poner_marcas_revisor(f.get("notas_revisor", ""), f)   # falla pronto (NoLista) si falta video o REVISOR_CLAVE
     aid = app_id(f["bundle_id"])
     build_id, version, compilacion = ultima_compilacion(aid)
     v = version_editable(aid, version if f.get("crear_version") else None)
