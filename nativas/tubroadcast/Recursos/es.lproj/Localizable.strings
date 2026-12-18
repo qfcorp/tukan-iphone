@@ -70,7 +70,7 @@
 "Nombre" = "Nombre";
 "Dirección (rtmp://, rtmps:// o srt://)" = "Dirección (rtmp://, rtmps:// o srt://)";
 "Clave de transmisión (stream key)" = "Clave de transmisión (stream key)";
-"Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200000&passphrase=clave123" = "Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200000&passphrase=clave123";
+"Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123" = "Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123";
 "Conexión" = "Conexión";
 "Cancelar" = "Cancelar";
 "Guardar" = "Guardar";
@@ -132,3 +132,24 @@
 "No se pudo abrir la administración de suscripciones: %@" = "No se pudo abrir la administración de suscripciones: %@";
 "Se cargaron %ld conexiones" = "Se cargaron %ld conexiones";
 "El enlace no trae conexiones" = "El enlace no trae conexiones";
+
+/* Retorno (1.0.2) */
+"Retorno" = "Retorno";
+"Tu cámara" = "Tu cámara";
+"AL AIRE" = "AL AIRE";
+"Ventana de lo que está al aire. Toque para agrandarla." = "Ventana de lo que está al aire. Toque para agrandarla.";
+"El retorno (escuchar al productor y ver lo que está al aire) viene con el plan Completo o el Pase de 24 horas." = "El retorno (escuchar al productor y ver lo que está al aire) viene con el plan Completo o el Pase de 24 horas.";
+"Primero escriba la dirección SRT del retorno en Ajustes → Retorno." = "Primero escriba la dirección SRT del retorno en Ajustes → Retorno.";
+"Retorno (escuchar al productor y ver lo que está al aire)" = "Retorno (escuchar al productor y ver lo que está al aire)";
+"Dirección SRT del retorno (srt://)" = "Dirección SRT del retorno (srt://)";
+"Ver la imagen al aire" = "Ver la imagen al aire";
+"En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno." = "En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.";
+"El retorno viene con el plan Completo o el Pase de 24 horas." = "El retorno viene con el plan Completo o el Pase de 24 horas.";
+"Escriba la dirección SRT del retorno (ejemplo: srt://149.56.111.193:7020)." = "Escriba la dirección SRT del retorno (ejemplo: srt://149.56.111.193:7020).";
+"El retorno debe empezar con srt://" = "El retorno debe empezar con srt://";
+"No se pudo preparar el retorno." = "No se pudo preparar el retorno.";
+"No se pudo conectar el retorno: %@" = "No se pudo conectar el retorno: %@";
+"Retorno apagado" = "Retorno apagado";
+"Conectando el retorno..." = "Conectando el retorno...";
+"Retorno: solo audio" = "Retorno: solo audio";
+"Retorno cortado, reintentando..." = "Retorno cortado, reintentando...";

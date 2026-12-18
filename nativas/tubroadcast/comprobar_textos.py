@@ -43,7 +43,7 @@ for k, v in es.items():
 
 usadas = set()
 pat_tx = re.compile(r'\btx\(\s*"((?:[^"\\]|\\.)*)"')
-pat_ui = re.compile(r'\b(?:Text|Button|Section|Picker|TextField|SecureField|Label|Link|NavigationLink|navigationTitle|accessibilityLabel|confirmationDialog)\(\s*"((?:[^"\\]|\\.)*)"')
+pat_ui = re.compile(r'\b(?:Text|Button|Section|Picker|Toggle|TextField|SecureField|Label|Link|NavigationLink|navigationTitle|accessibilityLabel|confirmationDialog)\(\s*"((?:[^"\\]|\\.)*)"')
 pat_bot = re.compile(r'botonRedondo\([^,]+,\s*"((?:[^"\\]|\\.)*)"')
 
 for f in sorted(glob.glob(os.path.join(AQUI, "Sources/*.swift"))):

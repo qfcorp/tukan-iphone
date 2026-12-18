@@ -51,12 +51,18 @@ final class Ajustes: ObservableObject {
     @Published var bitrateKbps: Double = 2500 { didSet { guardar() } }
     @Published var resolucion: Resolucion = .p720 { didSet { guardar() } }
     @Published var fps: Int = 30 { didSet { guardar() } }
+    /// Retorno SRT (salida de vMix u OBS) para escuchar al productor y ver lo que está al aire.
+    @Published var retornoUrl: String = "" { didSet { guardar() } }
+    /// Ver también la imagen al aire (si no, solo el audio).
+    @Published var retornoConImagen: Bool = true { didSet { guardar() } }
 
     private let llave = "tubroadcast_ajustes_v1"
     private var cargando = false
 
     private struct Guardado: Codable {
         var conexiones: [Conexion]; var activa: UUID?; var bitrateKbps: Double; var resolucion: Resolucion; var fps: Int
+        // Opcionales: los ajustes guardados por la versión 1.0.1 no los tienen.
+        var retornoUrl: String?; var retornoConImagen: Bool?
     }
 
     init() {
@@ -64,6 +70,7 @@ final class Ajustes: ObservableObject {
         if let datos = UserDefaults.standard.data(forKey: llave),
            let g = try? JSONDecoder().decode(Guardado.self, from: datos) {
             conexiones = g.conexiones; activa = g.activa; bitrateKbps = g.bitrateKbps; resolucion = g.resolucion; fps = g.fps
+            retornoUrl = g.retornoUrl ?? ""; retornoConImagen = g.retornoConImagen ?? true
         }
         cargando = false
     }
@@ -72,7 +79,8 @@ final class Ajustes: ObservableObject {
 
     private func guardar() {
         if cargando { return }
-        let g = Guardado(conexiones: conexiones, activa: activa, bitrateKbps: bitrateKbps, resolucion: resolucion, fps: fps)
+        let g = Guardado(conexiones: conexiones, activa: activa, bitrateKbps: bitrateKbps, resolucion: resolucion, fps: fps,
+                         retornoUrl: retornoUrl, retornoConImagen: retornoConImagen)
         if let datos = try? JSONEncoder().encode(g) { UserDefaults.standard.set(datos, forKey: llave) }
     }
 
@@ -83,18 +91,24 @@ final class Ajustes: ObservableObject {
         guard let partes = URLComponents(url: enlace, resolvingAgainstBaseURL: false) else { return 0 }
         var nuevas: [Conexion] = []
         for item in partes.queryItems ?? [] {
-            let valor = item.value ?? ""
-            switch item.name {
+            // iOS 17+ codifica «[» y «]» al leer el enlace y de paso vuelve a codificar los «%»: los nombres y valores
+            // llegan con una capa de más (srt%3A%2F%2F...). Se quita esa capa (prueba testEnlaceDeConfiguracionTraeElRetorno).
+            let crudo = item.value ?? ""
+            let valor = crudo.contains("%") ? (crudo.removingPercentEncoding ?? crudo) : crudo
+            let nombre = item.name.removingPercentEncoding ?? item.name
+            switch nombre {
             case "conn[][url]":
                 nuevas.append(Conexion(nombre: tx("Conexión %ld", conexiones.count + nuevas.count + 1), url: valor))
             case "conn[][name]":
                 if !nuevas.isEmpty { nuevas[nuevas.count - 1].nombre = valor }
             case "conn[][key]", "conn[][streamid]":
-                if !nuevas.isEmpty, item.name == "conn[][key]" { nuevas[nuevas.count - 1].clave = valor }
+                if !nuevas.isEmpty, nombre == "conn[][key]" { nuevas[nuevas.count - 1].clave = valor }
             case "enc[vid][bitrate]":
                 if let b = Double(valor), b > 0 { bitrateKbps = b }
             case "enc[vid][fps]":
                 if let f = Int(valor), [24, 25, 30, 50, 60].contains(f) { fps = f }
+            case "ret[url]", "talkback[url]":
+                if ReglasRetorno.problema(valor) == nil { retornoUrl = valor }
             case "enc[vid][res]":
                 if valor.contains("1080") { resolucion = .p1080 } else if valor.contains("720") { resolucion = .p720 }
             default:

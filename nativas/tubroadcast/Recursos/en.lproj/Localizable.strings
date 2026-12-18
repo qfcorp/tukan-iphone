@@ -70,7 +70,7 @@
 "Nombre" = "Name";
 "Dirección (rtmp://, rtmps:// o srt://)" = "Address (rtmp://, rtmps:// or srt://)";
 "Clave de transmisión (stream key)" = "Stream key";
-"Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200000&passphrase=clave123" = "SRT example: srt://server:9000?streamid=camera1&latency=200000&passphrase=password123";
+"Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123" = "SRT example: srt://server:9000?streamid=camera1&latency=200&passphrase=password123";
 "Conexión" = "Connection";
 "Cancelar" = "Cancel";
 "Guardar" = "Save";
@@ -132,3 +132,24 @@
 "No se pudo abrir la administración de suscripciones: %@" = "Could not open subscription management: %@";
 "Se cargaron %ld conexiones" = "%ld connections loaded";
 "El enlace no trae conexiones" = "The link has no connections";
+
+/* Retorno (1.0.2) */
+"Retorno" = "Return feed";
+"Tu cámara" = "Your camera";
+"AL AIRE" = "ON AIR";
+"Ventana de lo que está al aire. Toque para agrandarla." = "Window with what is on air. Tap to make it bigger.";
+"El retorno (escuchar al productor y ver lo que está al aire) viene con el plan Completo o el Pase de 24 horas." = "The return feed (hear the producer and see what is on air) comes with the Complete plan or the 24-hour pass.";
+"Primero escriba la dirección SRT del retorno en Ajustes → Retorno." = "First type the SRT address of the return feed in Settings → Return feed.";
+"Retorno (escuchar al productor y ver lo que está al aire)" = "Return feed (hear the producer and see what is on air)";
+"Dirección SRT del retorno (srt://)" = "Return feed SRT address (srt://)";
+"Ver la imagen al aire" = "Show the on-air picture";
+"En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno." = "In vMix: Settings → Outputs → SRT (Caller) to your server. Here type the output address, for example srt://149.56.111.193:7020?latency=800. Then tap the headphones button on the camera screen. Use headphones so your microphone does not pick up the return feed.";
+"El retorno viene con el plan Completo o el Pase de 24 horas." = "The return feed comes with the Complete plan or the 24-hour pass.";
+"Escriba la dirección SRT del retorno (ejemplo: srt://149.56.111.193:7020)." = "Type the SRT address of the return feed (example: srt://149.56.111.193:7020).";
+"El retorno debe empezar con srt://" = "The return feed address must start with srt://";
+"No se pudo preparar el retorno." = "Could not prepare the return feed.";
+"No se pudo conectar el retorno: %@" = "Could not connect the return feed: %@";
+"Retorno apagado" = "Return feed off";
+"Conectando el retorno..." = "Connecting the return feed...";
+"Retorno: solo audio" = "Return feed: audio only";
+"Retorno cortado, reintentando..." = "Return feed lost, retrying...";

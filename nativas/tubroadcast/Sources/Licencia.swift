@@ -14,6 +14,8 @@ enum LlavePanel {
 enum Modulo {
     static let rtmp = "rtmp"
     static let srt = "srt"
+    /// Retorno: escuchar al productor y ver lo que está al aire (como vMix Call).
+    static let retorno = "retorno"
 }
 
 struct Licencia: Codable, Equatable, Sendable {

@@ -216,6 +216,17 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 18 dic 2026: **TuBroadcast iPhone 1.0.2: retorno con imagen** (como vMix Call, igual que Android 1.0.4). `Sources/Retorno.swift`
+  (`ReceptorRetorno`: sesión SRT de HaishinKit en modo `.playback`, audio con `AudioPlayer`, video en su propia `MTHKView`,
+  `DetectorCuadros` esconde la imagen a los 3 s sin video, reconecta solo cada 3 s), Ajustes → Retorno (dirección `srt://`,
+  «Ver la imagen al aire»; se guardan sin romper los ajustes de la 1.0.1), botón de audífonos en la cámara y ventana
+  chica → grande → pantalla completa con la cámara propia chiquita (tocarla vuelve). Viene con el plan que trae SRT (Completo /
+  Pase 24 h) o el módulo `retorno`. Enlace de configuración: `ret[url]=srt://...`. Pruebas: `Tests/PruebasRetorno.swift`
+  (incluye una prueba de punta a punta: emisor SRT listener → retorno). Ficha: bloque «Retorno» en la descripción, `novedades`
+  (whatsNew; `publicar_app_store.py` ahora lo manda si la ficha lo trae) y punto 9 en las notas del revisor.
+  Se corrigió la ayuda `latency=200000` → `latency=200` (HaishinKit pasa el número directo a SRT, en milisegundos).
+  Rama `claude/project-thread-fnnbhi`. Para Apple: subir-testflight (app=tubroadcast) y luego la tanda la envía sola (pide el sí de dimi).
+
 - 7 dic 2026: **TuAcademia rechazada el 6 dic por 2.1**: Apple no pudo entrar con `revisor.google@tukanec.com` (la clave del servidor «Erp» no era la de App Store Connect). Arreglo: dimi corrió `clave_revisor.sh tuacademia,tuvocalia` en «Erp». Además «Eliminar mi cuenta» dentro de la app (tuacademia PR 8, regla 5.1.1(v); con la cuenta del revisor es simulada) y notas del revisor actualizadas (PR 49). Reenviada con `modo=enviar` (run 47883575945). Cola despausada, issue 48 cerrado.
   El motivo del rechazo solo se lee en la web de App Store Connect (Revisión de apps → envío → Mensajes); dimi tiene que iniciar sesión en Browser 1.
 
