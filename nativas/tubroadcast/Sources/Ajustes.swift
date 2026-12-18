@@ -91,8 +91,10 @@ final class Ajustes: ObservableObject {
         guard let partes = URLComponents(url: enlace, resolvingAgainstBaseURL: false) else { return 0 }
         var nuevas: [Conexion] = []
         for item in partes.queryItems ?? [] {
-            let valor = item.value ?? ""
-            // iOS 17+ codifica «[» y «]» al leer el enlace: el nombre puede llegar como conn%5B%5D%5Burl%5D.
+            // iOS 17+ codifica «[» y «]» al leer el enlace y de paso vuelve a codificar los «%»: los nombres y valores
+            // llegan con una capa de más (srt%3A%2F%2F...). Se quita esa capa (prueba testEnlaceDeConfiguracionTraeElRetorno).
+            let crudo = item.value ?? ""
+            let valor = crudo.contains("%") ? (crudo.removingPercentEncoding ?? crudo) : crudo
             let nombre = item.name.removingPercentEncoding ?? item.name
             switch nombre {
             case "conn[][url]":
