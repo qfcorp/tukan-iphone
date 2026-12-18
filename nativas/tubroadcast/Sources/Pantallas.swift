@@ -331,7 +331,7 @@ struct SeccionRetorno: View {
             if !ajustes.retornoUrl.isEmpty, let p = ReglasRetorno.problema(ajustes.retornoUrl) {
                 Text(p).foregroundColor(.orange).font(.footnote)
             }
-            Text("En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.")
+            Text("En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.")
                 .font(.footnote).foregroundColor(.secondary)
             if !ReglasRetorno.permitido(gestor.estado) {
                 Text("El retorno viene con el plan Completo o el Pase de 24 horas.")
@@ -356,7 +356,7 @@ struct EditorConexion: View {
                     SecureField("Clave de transmisión (stream key)", text: $conexion.clave)
                 }
                 if conexion.tipo == "SRT" {
-                    Text("Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200000&passphrase=clave123")
+                    Text("Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123")
                         .font(.caption).foregroundColor(.secondary)
                 }
                 if let p = conexion.problema {

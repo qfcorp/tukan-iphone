@@ -312,6 +312,10 @@ def poner_version(v, version, f):
     attrs = {"description": f["descripcion"], "keywords": f["palabras_clave"],
              "promotionalText": f.get("texto_promocional", ""), "supportUrl": f["url_soporte"],
              "marketingUrl": f.get("url_marketing") or None}
+    # «Novedades de esta versión» (whatsNew): Apple lo pide en cada actualización de una app ya publicada
+    # y no lo acepta en la primera versión; por eso solo va si la ficha trae «novedades» (18 dic 2026).
+    if f.get("novedades") and version:
+        attrs["whatsNew"] = f["novedades"]
     if loc:
         ok(*pedir("PATCH", "/v1/appStoreVersionLocalizations/" + loc["id"], {"data": {
             "type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": attrs}}), "descripcion")

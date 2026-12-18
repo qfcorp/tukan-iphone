@@ -12,7 +12,7 @@ final class PruebasRetorno: XCTestCase {
 
     func testDireccionDelRetorno() {
         XCTAssertNil(ReglasRetorno.problema("srt://149.56.111.193:7020"))
-        XCTAssertNil(ReglasRetorno.problema("  srt://192.168.1.10:9000?latency=200000  "))
+        XCTAssertNil(ReglasRetorno.problema("  srt://192.168.1.10:9000?latency=200  "))
         XCTAssertNotNil(ReglasRetorno.problema(""))
         XCTAssertNotNil(ReglasRetorno.problema("rtmp://servidor/live"), "El retorno solo va por SRT")
         XCTAssertNotNil(ReglasRetorno.problema("srt://servidor"), "Sin puerto no sirve")
