@@ -92,13 +92,15 @@ final class Ajustes: ObservableObject {
         var nuevas: [Conexion] = []
         for item in partes.queryItems ?? [] {
             let valor = item.value ?? ""
-            switch item.name {
+            // iOS 17+ codifica «[» y «]» al leer el enlace: el nombre puede llegar como conn%5B%5D%5Burl%5D.
+            let nombre = item.name.removingPercentEncoding ?? item.name
+            switch nombre {
             case "conn[][url]":
                 nuevas.append(Conexion(nombre: tx("Conexión %ld", conexiones.count + nuevas.count + 1), url: valor))
             case "conn[][name]":
                 if !nuevas.isEmpty { nuevas[nuevas.count - 1].nombre = valor }
             case "conn[][key]", "conn[][streamid]":
-                if !nuevas.isEmpty, item.name == "conn[][key]" { nuevas[nuevas.count - 1].clave = valor }
+                if !nuevas.isEmpty, nombre == "conn[][key]" { nuevas[nuevas.count - 1].clave = valor }
             case "enc[vid][bitrate]":
                 if let b = Double(valor), b > 0 { bitrateKbps = b }
             case "enc[vid][fps]":

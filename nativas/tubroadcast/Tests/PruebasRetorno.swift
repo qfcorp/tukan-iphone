@@ -76,6 +76,8 @@ final class PruebasRetorno: XCTestCase {
         defer { UserDefaults.standard.set(antes, forKey: llave) }
         UserDefaults.standard.removeObject(forKey: llave)
         let a = Ajustes()
+        let enlace = URL(string: "tubroadcast://set/v1?conn[][url]=srt%3A%2F%2F1.2.3.4%3A9019&ret[url]=srt%3A%2F%2F1.2.3.4%3A7020")!
+        print("ENLACE_PRUEBA", enlace.absoluteString, URLComponents(url: enlace, resolvingAgainstBaseURL: false)?.queryItems ?? [])
         let n = a.importarEnlace(URL(string: "tubroadcast://set/v1?conn[][url]=srt%3A%2F%2F1.2.3.4%3A9019&ret[url]=srt%3A%2F%2F1.2.3.4%3A7020")!)
         XCTAssertEqual(n, 1)
         XCTAssertEqual(a.retornoUrl, "srt://1.2.3.4:7020")
