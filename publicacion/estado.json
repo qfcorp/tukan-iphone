@@ -5,7 +5,8 @@
     "version_id": "ebd9802e-853b-47be-bd27-17f8fc5541b1",
     "envio_id": "c6bc7056-9880-483a-b9da-cd34da1300da",
     "version": "1.0.2",
-    "version_aprobada": "1.0.1"
+    "version_aprobada": "1.0.1",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "envivo": {
     "estado": "aprobada",
