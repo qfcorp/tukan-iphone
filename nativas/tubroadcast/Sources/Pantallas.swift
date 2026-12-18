@@ -6,8 +6,10 @@ struct PantallaCamara: View {
     @EnvironmentObject var motor: Motor
     @EnvironmentObject var gestor: GestorLicencia
     @EnvironmentObject var tienda: Tienda
+    @EnvironmentObject var retorno: ReceptorRetorno
     @State private var verAjustes = false
     @State private var verPlanes = false
+    @State private var vistaRetorno: VistaRetorno = .chica
 
     /// Límites que se ven: los de la transmisión en curso o los que tendría la conexión activa.
     private var limitesVista: Limites {
@@ -15,16 +17,22 @@ struct PantallaCamara: View {
             : gestor.limites(tipoConexion: ajustes.conexionActiva?.tipo ?? "RTMP")
     }
 
+    /// El retorno se ve si está prendido, con imagen y el plan lo permite.
+    private var verRetorno: Bool {
+        retorno.activo && ajustes.retornoConImagen && ReglasRetorno.permitido(gestor.estado)
+    }
+
+    /// Pantalla completa con lo que está al aire y la cámara propia chiquita (como en una videollamada).
+    private var intercambiado: Bool { verRetorno && vistaRetorno == .completa && retorno.imagen != nil }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            MTHKViewRepresentable(previewSource: motor, videoGravity: .resizeAspectFill)
-                .ignoresSafeArea()
-            #if targetEnvironment(simulator)
-            // El simulador no tiene camara: se muestra un fondo de ejemplo encima de la vista vacia.
-            FondoSimulador().ignoresSafeArea()
-            #endif
-            if limitesVista.marcaDeAgua && !(motor.enVivo || motor.conectando) {
+            capaCamara.zIndex(intercambiado ? 2 : 0)
+            if verRetorno {
+                ventanaRetorno.zIndex(1)
+            }
+            if limitesVista.marcaDeAgua && !(motor.enVivo || motor.conectando) && !intercambiado {
                 // Marca de agua de la versión gratis antes de salir en vivo. En vivo ya se ve
                 // la que va quemada en el video (antes salían dos).
                 VStack {
@@ -41,6 +49,7 @@ struct PantallaCamara: View {
                     }
                 }
                 .allowsHitTesting(false)
+                .zIndex(1.5)
             }
             VStack {
                 HStack {
@@ -55,6 +64,10 @@ struct PantallaCamara: View {
                 if let c = ajustes.conexionActiva {
                     Text("\(c.nombre) · \(c.tipo)").font(.footnote).padding(6)
                         .background(.black.opacity(0.5)).cornerRadius(6)
+                }
+                if retorno.activo {
+                    Label(retorno.textoEstado, systemImage: "headphones").font(.footnote.bold()).padding(6)
+                        .background((retorno.estado == .conectado ? Color.green : Color.orange).opacity(0.75)).cornerRadius(6)
                 }
                 if limitesVista.esGratis && !motor.enVivo {
                     if tienda.hayPlanes {
@@ -92,10 +105,22 @@ struct PantallaCamara: View {
                     botonRedondo("arrow.triangle.2.circlepath.camera.fill", "Cambiar cámara") { motor.cambiarCamara(ajustes) }
                 }
                 .padding(.bottom, 8)
-                botonRedondo(motor.linterna ? "flashlight.on.fill" : "flashlight.off.fill", "Linterna") { motor.alternarLinterna() }
-                    .padding(.bottom, 20)
+                HStack(spacing: 28) {
+                    botonRedondo(motor.linterna ? "flashlight.on.fill" : "flashlight.off.fill", "Linterna") { motor.alternarLinterna() }
+                    Button(action: alternarRetorno) {
+                        Image(systemName: "headphones").font(.title2).frame(width: 52, height: 52)
+                            .background(retorno.activo ? Color.green.opacity(0.8) : Color.black.opacity(0.5)).clipShape(Circle())
+                    }
+                    .accessibilityLabel("Retorno")
+                }
+                .padding(.bottom, 20)
             }
             .foregroundColor(.white)
+            .zIndex(3)
+        }
+        .onReceive(retorno.$aviso.compactMap { $0 }) { texto in
+            retorno.aviso = nil
+            motor.aviso = texto
         }
         .task {
             await motor.prenderCamara(ajustes)
@@ -128,6 +153,77 @@ struct PantallaCamara: View {
                                                           set: { if !$0 { gestor.mensaje = nil } })) {
             Button("Aceptar", role: .cancel) {}
         }
+    }
+
+    /// Cámara propia: a pantalla completa, o chiquita abajo a la izquierda cuando se ve el retorno en grande.
+    private var capaCamara: some View {
+        GeometryReader { geo in
+            let chicaAncho = min(geo.size.width * 0.3, 150)
+            let chicaAlto = chicaAncho * (geo.size.width > geo.size.height ? 9.0 / 16.0 : 16.0 / 9.0)
+            ZStack {
+                MTHKViewRepresentable(previewSource: motor, videoGravity: .resizeAspectFill)
+                #if targetEnvironment(simulator)
+                // El simulador no tiene camara: se muestra un fondo de ejemplo encima de la vista vacia.
+                FondoSimulador()
+                #endif
+            }
+            .frame(width: intercambiado ? chicaAncho : geo.size.width, height: intercambiado ? chicaAlto : geo.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: intercambiado ? 10 : 0))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(intercambiado ? 0.8 : 0), lineWidth: 2))
+            .position(x: intercambiado ? 14 + chicaAncho / 2 : geo.size.width / 2,
+                      y: intercambiado ? geo.size.height - 230 - chicaAlto / 2 : geo.size.height / 2)
+            .onTapGesture { vistaRetorno = .chica }
+            .allowsHitTesting(intercambiado)
+            .accessibilityLabel(Text("Tu cámara"))
+        }
+        .ignoresSafeArea()
+    }
+
+    /// Lo que está al aire (retorno de vMix): chica → grande → pantalla completa al tocarla.
+    private var ventanaRetorno: some View {
+        GeometryReader { geo in
+            let horizontal = geo.size.width > geo.size.height
+            let hay = retorno.imagen != nil
+            let proporcion = retorno.imagen.map { $0.height / max($0.width, 1) } ?? 9.0 / 16.0
+            let completa = intercambiado
+            let ancho = completa ? geo.size.width : vistaRetorno.ancho(pantalla: geo.size.width, horizontal: horizontal)
+            let alto = completa ? geo.size.height : min(ancho * proporcion, geo.size.height * 0.6)
+            ZStack(alignment: .topLeading) {
+                MTHKViewRepresentable(previewSource: retorno, videoGravity: .resizeAspect)
+                if hay && !completa {
+                    Text("AL AIRE").font(.caption2.bold()).padding(.horizontal, 6).padding(.vertical, 2)
+                        .background(Color.red).cornerRadius(4).padding(6)
+                }
+            }
+            // Sin imagen queda de 2 puntos (la vista sigue lista para recibir el video).
+            .frame(width: hay ? ancho : 2, height: hay ? alto : 2)
+            .background(Color.black)
+            .clipShape(RoundedRectangle(cornerRadius: completa ? 0 : 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.red.opacity(hay && !completa ? 0.9 : 0), lineWidth: 2))
+            .position(x: completa ? geo.size.width / 2 : geo.size.width - 14 - (hay ? ancho : 2) / 2,
+                      y: completa ? geo.size.height / 2 : 130 + (hay ? alto : 2) / 2)
+            .opacity(hay ? 1 : 0)
+            .onTapGesture { vistaRetorno = vistaRetorno.siguiente }
+            .allowsHitTesting(hay && !completa)
+            .accessibilityLabel(Text("Ventana de lo que está al aire. Toque para agrandarla."))
+        }
+        .ignoresSafeArea()
+    }
+
+    /// Botón 🎧: prende o apaga el retorno (sin transmitir).
+    private func alternarRetorno() {
+        if retorno.activo { retorno.apagar(); return }
+        gestor.recalcular()
+        guard ReglasRetorno.permitido(gestor.estado) else {
+            motor.aviso = tx("El retorno (escuchar al productor y ver lo que está al aire) viene con el plan Completo o el Pase de 24 horas.")
+            return
+        }
+        if ReglasRetorno.problema(ajustes.retornoUrl) != nil {
+            motor.aviso = tx("Primero escriba la dirección SRT del retorno en Ajustes → Retorno.")
+            return
+        }
+        vistaRetorno = .chica
+        retorno.prender(ajustes.retornoUrl, conImagen: ajustes.retornoConImagen)
     }
 
     private var textoRestante: String {
@@ -198,6 +294,7 @@ struct PantallaAjustes: View {
                         Slider(value: $ajustes.bitrateKbps, in: 500...12000, step: 250)
                     }
                 }
+                SeccionRetorno()
                 Section("Ayuda") {
                     Text("El video va directo de este celular a su destino (YouTube, Facebook, vMix, OBS...). No pasa por servidores de Tukán.")
                         .font(.footnote)
@@ -216,6 +313,29 @@ struct PantallaAjustes: View {
                         if ajustes.activa == nil { ajustes.activa = nueva.id }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// Ajustes → Retorno: la salida SRT de vMix para escuchar al productor y ver lo que está al aire.
+struct SeccionRetorno: View {
+    @EnvironmentObject var ajustes: Ajustes
+    @EnvironmentObject var gestor: GestorLicencia
+
+    var body: some View {
+        Section("Retorno (escuchar al productor y ver lo que está al aire)") {
+            TextField("Dirección SRT del retorno (srt://)", text: $ajustes.retornoUrl)
+                .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+            Toggle("Ver la imagen al aire", isOn: $ajustes.retornoConImagen)
+            if !ajustes.retornoUrl.isEmpty, let p = ReglasRetorno.problema(ajustes.retornoUrl) {
+                Text(p).foregroundColor(.orange).font(.footnote)
+            }
+            Text("En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.")
+                .font(.footnote).foregroundColor(.secondary)
+            if !ReglasRetorno.permitido(gestor.estado) {
+                Text("El retorno viene con el plan Completo o el Pase de 24 horas.")
+                    .font(.footnote).foregroundColor(.orange)
             }
         }
     }

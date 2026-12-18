@@ -9,6 +9,7 @@ import SwiftUI
 struct TuBroadcastApp: App {
     @StateObject private var ajustes = Ajustes()
     @StateObject private var motor = Motor()
+    @StateObject private var retorno = ReceptorRetorno()
     @StateObject private var gestor: GestorLicencia
     @StateObject private var tienda: Tienda
     @State private var iniciado = false
@@ -32,6 +33,7 @@ struct TuBroadcastApp: App {
                     PantallaCamara()
                         .environmentObject(ajustes)
                         .environmentObject(motor)
+                        .environmentObject(retorno)
                         .environmentObject(gestor)
                         .environmentObject(tienda)
                 } else {
