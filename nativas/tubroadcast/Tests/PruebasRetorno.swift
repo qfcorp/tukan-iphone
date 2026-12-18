@@ -111,8 +111,9 @@ final class PruebasRetorno: XCTestCase {
         await StreamSessionBuilderFactory.shared.register(SRTSessionFactory())
         let puerto = 17000 + Int.random(in: 0..<1000)
         // Emisor: «vMix» en modo listener que publica video de prueba.
-        let emisor = try XCTUnwrap(try await StreamSessionBuilderFactory.shared
-            .make(URL(string: "srt://:\(puerto)?mode=listener")).setMode(.publish).build())
+        let constructor = try await StreamSessionBuilderFactory.shared.make(URL(string: "srt://:\(puerto)?mode=listener"))
+        let hecho = try await constructor.setMode(.publish).build()
+        let emisor = try XCTUnwrap(hecho)
         var video = await emisor.stream.videoSettings
         video.videoSize = CGSize(width: 1280, height: 720)
         try await emisor.stream.setVideoSettings(video)
