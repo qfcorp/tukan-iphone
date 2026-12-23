@@ -73,6 +73,43 @@ try:
 except p.NoLista:
     chequear("sin video -> NoLista", True)
 
+# fichas en otros idiomas (TuBroadcast en ingles, 22 dic 2026): Apple de mentira, sin red
+tb = json.load(open(os.path.join(p.PUB, "fichas", "tubroadcast.json"), encoding="utf-8"))
+en = tb["otros_idiomas"]["en-US"]
+llamadas = []
+
+
+def pedir_falso(metodo, ruta, cuerpo=None):
+    llamadas.append((metodo, ruta, cuerpo))
+    return (201 if metodo == "POST" else 200), {"data": {"id": "nuevo"}}
+
+
+pedir_real, p.pedir = p.pedir, pedir_falso
+try:
+    p.poner_nombres_idiomas("info1", [], tb)
+    m, ruta, c = llamadas.pop()
+    chequear("en-US: crea nombre y subtitulo", m == "POST" and ruta == "/v1/appInfoLocalizations"
+             and c["data"]["attributes"]["locale"] == "en-US" and c["data"]["attributes"]["name"] == en["nombre"]
+             and c["data"]["relationships"]["appInfo"]["data"]["id"] == "info1")
+    p.poner_nombres_idiomas("info1", [{"id": "l9", "attributes": {"locale": "en-US"}}], tb)
+    m, ruta, c = llamadas.pop()
+    chequear("en-US: si ya existe lo cambia (sin mandar locale)", m == "PATCH" and ruta.endswith("/l9")
+             and "locale" not in c["data"]["attributes"])
+    p.poner_textos_idiomas({"id": "v1"}, "1.0.3", [], tb)
+    m, ruta, c = llamadas.pop()
+    chequear("en-US: crea los textos de la version", m == "POST" and ruta == "/v1/appStoreVersionLocalizations"
+             and c["data"]["attributes"]["description"] == en["descripcion"] and c["data"]["attributes"]["whatsNew"])
+    p.poner_nombres_idiomas("info1", [], ficha)
+    p.poner_textos_idiomas({"id": "v1"}, "1", [], ficha)
+    chequear("sin otros_idiomas no llama a Apple", not llamadas)
+finally:
+    p.pedir = pedir_real
+try:
+    p.otros_idiomas({"otros_idiomas": {"en-US": dict(en, nombre="x" * 31)}})
+    chequear("nombre muy largo -> NoLista", False)
+except p.NoLista:
+    chequear("nombre muy largo -> NoLista", True)
+
 if FALLOS:
     print("\n%d FALLAS" % len(FALLOS))
     sys.exit(1)
