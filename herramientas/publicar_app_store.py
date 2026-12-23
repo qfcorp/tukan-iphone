@@ -117,7 +117,57 @@ def poner_categorias_y_textos(aid, f):
         "type": "appInfoLocalizations", "id": loc["id"],
         "attributes": {"subtitle": f["subtitulo"], "privacyPolicyUrl": f["url_privacidad"]}}}),
        "subtitulo y privacidad")
+    poner_nombres_idiomas(info, r["data"], f)
     return info
+
+
+LARGOS = {"nombre": 30, "subtitulo": 30, "descripcion": 4000, "palabras_clave": 100,
+          "texto_promocional": 170, "novedades": 4000}
+
+
+def otros_idiomas(f):
+    """Fichas extra de la App Store: {"en-US": {nombre, subtitulo, descripcion, palabras_clave, ...}}.
+    Las capturas no se repiten: si un idioma no tiene, Apple muestra las del idioma principal."""
+    extra = f.get("otros_idiomas") or {}
+    for idioma, t in extra.items():
+        for campo in ("nombre", "subtitulo", "descripcion", "palabras_clave"):
+            if not t.get(campo):
+                raise NoLista("ficha %s: falta %s" % (idioma, campo))
+        for campo, largo in LARGOS.items():
+            if len(t.get(campo) or "") > largo:
+                raise NoLista("ficha %s: %s pasa de %d letras" % (idioma, campo, largo))
+    return extra
+
+
+def poner_nombres_idiomas(info, existentes, f):
+    for idioma, t in otros_idiomas(f).items():
+        attrs = {"name": t["nombre"], "subtitle": t["subtitulo"], "privacyPolicyUrl": f["url_privacidad"]}
+        loc = next((l for l in existentes if l["attributes"]["locale"] == idioma), None)
+        if loc:
+            ok(*pedir("PATCH", "/v1/appInfoLocalizations/" + loc["id"], {"data": {
+                "type": "appInfoLocalizations", "id": loc["id"], "attributes": attrs}}), "nombre " + idioma)
+        else:
+            ok(*pedir("POST", "/v1/appInfoLocalizations", {"data": {
+                "type": "appInfoLocalizations", "attributes": dict(attrs, locale=idioma),
+                "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info}}}}}), "nombre " + idioma)
+
+
+def poner_textos_idiomas(v, version, existentes, f):
+    for idioma, t in otros_idiomas(f).items():
+        attrs = {"description": t["descripcion"], "keywords": t["palabras_clave"],
+                 "promotionalText": t.get("texto_promocional", ""), "supportUrl": f["url_soporte"],
+                 "marketingUrl": t.get("url_marketing") or f.get("url_marketing") or None}
+        if t.get("novedades") and version:
+            attrs["whatsNew"] = t["novedades"]
+        loc = next((l for l in existentes if l["attributes"]["locale"] == idioma), None)
+        if loc:
+            ok(*pedir("PATCH", "/v1/appStoreVersionLocalizations/" + loc["id"], {"data": {
+                "type": "appStoreVersionLocalizations", "id": loc["id"], "attributes": attrs}}), "textos " + idioma)
+        else:
+            ok(*pedir("POST", "/v1/appStoreVersionLocalizations", {"data": {
+                "type": "appStoreVersionLocalizations", "attributes": dict(attrs, locale=idioma),
+                "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}}),
+               "textos " + idioma)
 
 
 NIVELES = ["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated", "gunsOrOtherWeapons",
@@ -308,6 +358,7 @@ def poner_version(v, version, f):
         "type": "appStoreVersions", "id": v["id"], "attributes": attrs}}), "datos de la version")
     st, r = pedir("GET", "/v1/appStoreVersions/%s/appStoreVersionLocalizations" % v["id"])
     ok(st, r, "leer textos de la version")
+    poner_textos_idiomas(v, version, r["data"], f)
     loc = next((l for l in r["data"] if l["attributes"]["locale"] == IDIOMA), None)
     attrs = {"description": f["descripcion"], "keywords": f["palabras_clave"],
              "promotionalText": f.get("texto_promocional", ""), "supportUrl": f["url_soporte"],
@@ -472,6 +523,7 @@ def preparar(app, datos_contacto):
     if len(glob.glob(os.path.join(PUB, "capturas", app, "*.png"))) < MIN_CAPTURAS:
         raise NoLista("faltan las fotos de la app por dentro (minimo %d en publicacion/capturas/%s)" % (MIN_CAPTURAS, app))
     poner_marcas_revisor(f.get("notas_revisor", ""), f)   # falla pronto (NoLista) si falta video o REVISOR_CLAVE
+    otros_idiomas(f)   # falla pronto si un texto falta o es muy largo
     aid = app_id(f["bundle_id"])
     build_id, version, compilacion = ultima_compilacion(aid)
     v = version_editable(aid, version if f.get("crear_version") else None)

@@ -216,6 +216,10 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 22 dic 2026: **TuBroadcast iPhone 1.0.3: ficha en inglés de la App Store** (nombre «TuBroadcast: SRT Live Camera»). `publicar_app_store.py`
+  acepta `otros_idiomas` en la ficha (`{"en-US": {nombre, subtitulo, descripcion, palabras_clave, texto_promocional, novedades, url_marketing}}`):
+  crea o cambia ese idioma; sin capturas propias Apple muestra las del idioma principal. La app no cambia (ya venía en español e inglés).
+
 - 18 dic 2026: **TuBroadcast iPhone 1.0.2: retorno con imagen** (como vMix Call, igual que Android 1.0.4). `Sources/Retorno.swift`
   (`ReceptorRetorno`: sesión SRT de HaishinKit en modo `.playback`, audio con `AudioPlayer`, video en su propia `MTHKView`,
   `DetectorCuadros` esconde la imagen a los 3 s sin video, reconecta solo cada 3 s), Ajustes → Retorno (dirección `srt://`,
