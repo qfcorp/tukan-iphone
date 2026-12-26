@@ -51,7 +51,7 @@ struct InfoProducto: Equatable {
     var descripcion: String {
         switch tipo {
         case .basico: return tx("RTMP y RTMPS sin límites: YouTube, Facebook, Kick, Twitch o tu servidor. Hasta 1080p y sin marca de agua.")
-        case .completo: return tx("RTMP, RTMPS y SRT sin límites (vMix, OBS y cualquier receptor SRT). Hasta 1080p y sin marca de agua.")
+        case .completo: return tx("RTMP, RTMPS, SRT, OMT y NDI® sin límites (vMix, OBS y cualquier receptor SRT, OMT o NDI®). Hasta 1080p (NDI® hasta 720p) y sin marca de agua.")
         case .pase24: return tx("Todo sin límites durante 24 horas. Un solo pago, no se renueva.")
         }
     }

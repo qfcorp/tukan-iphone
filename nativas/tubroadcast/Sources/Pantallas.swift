@@ -62,13 +62,15 @@ struct PantallaCamara: View {
                 }
                 .padding(.horizontal)
                 if let c = ajustes.conexionActiva {
-                    Text("\(c.nombre) · \(c.tipo)").font(.footnote).padding(6)
+                    Text("\(c.nombre) · \(c.tipoVisible)").font(.footnote).padding(6)
                         .background(.black.opacity(0.5)).cornerRadius(6)
                 }
                 if retorno.activo {
                     Label(retorno.textoEstado, systemImage: "headphones").font(.footnote.bold()).padding(6)
                         .background((retorno.estado == .conectado ? Color.green : Color.orange).opacity(0.75)).cornerRadius(6)
                 }
+                if let o = motor.omt { PanelOmt(omt: o) }
+                if let n = motor.ndi { PanelNdi(ndi: n) }
                 if limitesVista.esGratis && !motor.enVivo {
                     if tienda.hayPlanes {
                         Button { verPlanes = true } label: {
@@ -266,7 +268,7 @@ struct PantallaAjustes: View {
                                 .onTapGesture { ajustes.activa = c.id }
                             VStack(alignment: .leading) {
                                 Text(c.nombre).bold()
-                                Text("\(c.tipo) · \(c.url)").font(.caption).foregroundColor(.secondary).lineLimit(1)
+                                Text("\(c.tipoVisible) · \(c.url)").font(.caption).foregroundColor(.secondary).lineLimit(1)
                             }
                             Spacer()
                             Button("Editar") { editando = c }.buttonStyle(.borderless)
@@ -276,6 +278,14 @@ struct PantallaAjustes: View {
                     Button("Agregar conexión") {
                         editando = Conexion(nombre: tx("Conexión %ld", ajustes.conexiones.count + 1), url: "srt://")
                     }
+                    // Con botón propio: si hay que escribir omt:// a mano, nadie lo encuentra.
+                    Button("Agregar OMT (vMix en la misma red)") {
+                        editando = Conexion(nombre: "OMT", url: "omt://Camara1")
+                    }
+                    Button("Agregar NDI® (vMix, OBS o TriCaster en la misma red)") {
+                        editando = Conexion(nombre: "NDI", url: "ndi://Camara1")
+                    }
+                    AvisoNdi()
                 }
                 Section("Video") {
                     Picker("Resolución", selection: $ajustes.resolucion) {
@@ -292,6 +302,14 @@ struct PantallaAjustes: View {
                     VStack(alignment: .leading) {
                         Text("Calidad (bitrate): \(Int(ajustes.bitrateKbps)) kbps")
                         Slider(value: $ajustes.bitrateKbps, in: 500...12000, step: 250)
+                    }
+                    if ajustes.conexionActiva?.tipo == "OMT" {
+                        Text("Este control no cambia el OMT: su calidad se elige al editar la conexión.")
+                            .font(.footnote).foregroundColor(.secondary)
+                    }
+                    if ajustes.conexionActiva?.tipo == "NDI" {
+                        Text("NDI® sale siempre en 720p y este control no lo cambia.")
+                            .font(.footnote).foregroundColor(.secondary)
                     }
                 }
                 SeccionRetorno()
@@ -331,13 +349,134 @@ struct SeccionRetorno: View {
             if !ajustes.retornoUrl.isEmpty, let p = ReglasRetorno.problema(ajustes.retornoUrl) {
                 Text(p).foregroundColor(.orange).font(.footnote)
             }
-            Text("En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.")
+            Text("En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://203.0.113.10:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.")
                 .font(.footnote).foregroundColor(.secondary)
             if !ReglasRetorno.permitido(gestor.estado) {
                 Text("El retorno viene con el plan Completo o el Pase de 24 horas.")
                     .font(.footnote).foregroundColor(.orange)
             }
         }
+    }
+}
+
+/// Luz AL AIRE (rojo) o PREVIO (verde): lo que vMix tiene puesto con esta cámara.
+struct LuzTally: View {
+    let alAire: Bool
+    let enPrevio: Bool
+
+    var body: some View {
+        if alAire || enPrevio {
+            Text(alAire ? tx("AL AIRE") : tx("PREVIO"))
+                .font(.title2.bold()).padding(.horizontal, 18).padding(.vertical, 6)
+                .background(alAire ? Color.red : Color.green).cornerRadius(8)
+        }
+    }
+}
+
+/// En la cámara, al transmitir por NDI: luz de tally, cuántos lo reciben y cómo encontrarlo.
+struct PanelNdi: View {
+    let ndi: VistaNdi
+
+    var body: some View {
+        VStack(spacing: 6) {
+            LuzTally(alAire: ndi.alAire, enPrevio: ndi.enPrevio)
+            Group {
+                if ndi.receptores == 0 {
+                    Text(tx("NDI® «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)", ndi.fuente))
+                    Text("Si no aparece, permita «Red local» en Ajustes del iPhone → TuBroadcast.").font(.caption)
+                } else {
+                    Text(ndi.receptores == 1 ? tx("NDI® «%@»: 1 receptor", ndi.fuente) : tx("NDI® «%@»: %ld receptores", ndi.fuente, ndi.receptores))
+                }
+            }
+            .multilineTextAlignment(.center)
+        }
+        .font(.footnote.bold()).padding(8)
+        .background(.black.opacity(0.5)).cornerRadius(8)
+        .padding(.horizontal)
+    }
+}
+
+/// Nota de marca y enlace que NDI pide junto a cada lugar donde se elige o se menciona.
+struct AvisoNdi: View {
+    /// En la pantalla de planes va sin enlace: Apple no quiere salidas a páginas web donde se compra.
+    var conEnlace = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: ReglasNdi.marca)
+            if conEnlace { Link(destination: ReglasNdi.web) { Text(verbatim: "ndi.video") } }
+        }
+        .font(.caption2).foregroundColor(.secondary)
+    }
+}
+
+/// Editor de conexión, tipo NDI: qué es y cómo encontrarlo.
+struct SeccionNdi: View {
+    /// Licencias de terceros que trae el SDK (solo si esta compilación lo incluye).
+    private var licencias: String? {
+        Bundle.main.url(forResource: "libndi_licenses", withExtension: "txt")
+            .flatMap { try? Data(contentsOf: $0) }.map { String(decoding: $0, as: UTF8.self) }
+    }
+
+    var body: some View {
+        if !FabricaNdi.real.disponible() {
+            Text(ReglasNdi.avisoSinNdi).foregroundColor(.orange).font(.footnote)
+        }
+        Text("NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / OMT / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router.")
+            .font(.caption).foregroundColor(.secondary)
+        AvisoNdi()
+        if let licencias {
+            NavigationLink("Licencias de terceros de NDI®") {
+                ScrollView { Text(verbatim: licencias).font(.caption2).padding() }
+            }
+            .font(.footnote)
+        }
+    }
+}
+
+/// En la cámara, al transmitir por OMT: luz de tally, cuántos lo reciben y cómo encontrarlo en vMix.
+struct PanelOmt: View {
+    let omt: VistaOmt
+
+    var body: some View {
+        VStack(spacing: 6) {
+            LuzTally(alAire: omt.alAire, enPrevio: omt.enPrevio)
+            Group {
+                if omt.receptores == 0 {
+                    Text(tx("OMT «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)", omt.fuente))
+                } else {
+                    Text(omt.receptores == 1 ? tx("OMT «%@»: 1 receptor", omt.fuente) : tx("OMT «%@»: %ld receptores", omt.fuente, omt.receptores))
+                }
+                if omt.receptores == 0, let d = omt.direccionDirecta {
+                    Text(tx("Si no aparece, use la dirección directa: %@", d)).font(.caption)
+                }
+                if let p = omt.problema { Text(p).foregroundColor(.orange).font(.caption) }
+            }
+            .multilineTextAlignment(.center)
+        }
+        .font(.footnote.bold()).padding(8)
+        .background(.black.opacity(0.5)).cornerRadius(8)
+        .padding(.horizontal)
+    }
+}
+
+/// Editor de conexión, tipo OMT: qué es y con qué calidad sale.
+struct SeccionOmt: View {
+    @Binding var url: String
+
+    private var calidad: Binding<CalidadOmt> {
+        Binding(get: { ReglasOmt.calidad(url: url) }, set: { url = ReglasOmt.conCalidad(url: url, $0) })
+    }
+
+    var body: some View {
+        Text("OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → NDI / OMT / Desktop Capture.")
+            .font(.caption).foregroundColor(.secondary)
+        Picker("Calidad OMT", selection: calidad) {
+            ForEach(CalidadOmt.allCases) { Text($0.titulo).tag($0) }
+        }
+        Text(tx("Peso aproximado a 30 cuadros: %ld Mbps en 720p y %ld Mbps en 1080p. Use Wi-Fi de 5 GHz, cerca del router.",
+                calidad.wrappedValue.mbps.p720, calidad.wrappedValue.mbps.p1080))
+            .font(.caption).foregroundColor(.secondary)
     }
 }
 
@@ -350,7 +489,7 @@ struct EditorConexion: View {
         NavigationStack {
             Form {
                 TextField("Nombre", text: $conexion.nombre)
-                TextField("Dirección (rtmp://, rtmps:// o srt://)", text: $conexion.url)
+                TextField("Dirección (rtmp://, rtmps://, srt://, omt:// o ndi://)", text: $conexion.url)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 if conexion.tipo.hasPrefix("RTMP") {
                     SecureField("Clave de transmisión (stream key)", text: $conexion.clave)
@@ -359,6 +498,8 @@ struct EditorConexion: View {
                     Text("Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123")
                         .font(.caption).foregroundColor(.secondary)
                 }
+                if conexion.tipo == "OMT" { SeccionOmt(url: $conexion.url) }
+                if conexion.tipo == "NDI" { SeccionNdi() }
                 if let p = conexion.problema {
                     Text(p).foregroundColor(.orange).font(.footnote)
                 }

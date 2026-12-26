@@ -216,6 +216,36 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 26 dic 2026: **TuBroadcast iPhone 1.0.4: salida NDI®** (al lado de OMT, misma versión 1.0.4). NDI® is a registered trademark of Vizrt NDI AB (https://ndi.video).
+  - Conexión `ndi://Camara1` (mismas reglas de nombre que OMT, ahora en `ReglasRed`). Siempre máximo 1280x720, como en Android. Botón «Agregar NDI®»
+    en Ajustes. Módulo `ndi`; sin él: 720p, marca de agua y 5 minutos.
+  - **El SDK NO va en este repo (es público)**: `nativas/tubroadcast/bajar_ndi.sh` lo baja en la Mac de Actions a `terceros/ndi/` (.gitignore), comprueba la
+    firma del paquete y no lo instala. No subirlo como artifact ni a la caché, y no mostrar su contenido en los registros.
+    `preparar.sh`: `TB_NDI=obligatorio` falla si no se puede bajar (así están `compilar-nativas.yml` y `subir-testflight.yml`); `TB_NDI=no` no lo baja.
+  - Con SDK, `NDI.xcconfig` define `TB_CON_NDI` y enlaza `libndi_ios.a` **solo para iPhone de verdad**: la librería trae arm64 (iPhone) y x86_64, no arm64
+    de simulador. En el simulador, o sin SDK, la app compila igual y dice «Esta versión no trae NDI®».
+  - `NDI/tbndi.cpp` = puente C (sin cabeceras del SDK en `tbndi.h`). `Sources/SalidaRed.swift` = lo común de OMT y NDI (cola única, un cuadro en camino,
+    NV12 BT.709, audio); `SalidaOmt.swift` y `SalidaNdi.swift` solo traen su emisor (`EmisorRed`) y sus reglas.
+  - NDI se anuncia solo por mDNS: `_ndi._tcp` en `NSBonjourServices`. Sin receptores no se convierte ni se manda nada.
+    Si la app estuvo en segundo plano, al volver se cierra y se abre la fuente de nuevo. También una vez al volver de «inactiva» si nadie la recibe
+    (la ventana del permiso Red local).
+  - Pruebas: `Tests/PruebasNdi.swift` (emisor falso), `prueba_ndi/prueba_ndi_mac.cpp` (el mismo puente con el NDI de verdad y un receptor en la Mac) y el
+    paso «Compilar para iPhone de verdad con NDI» (Release, sin firmar; también cubre OMT). **Falta probar en un iPhone real con vMix.**
+  - **1080p de verdad**: HaishinKit captura en 720p si no se le dice otra cosa, así que «1080p» era una ampliación. Ahora `Motor.prepararCaptura` pone la
+    cámara en 1080p solo cuando lo que sale es 1080p y la cámara lo da a esos cuadros por segundo; si no, sigue en 720p.
+    El tamaño se comprueba contra el formato real de la cámara (a 50-60 cuadros la sesión queda en «inputPriority») y los cuadros se ponen siempre.
+- 26 dic 2026: **TuBroadcast iPhone 1.0.4: salida OMT** (Open Media Transport, red local, para vMix y OBS; en iPhone hace el papel del NDI de Android).
+  - Conexión `omt://Camara1?calidad=baja|media|alta` (sin parámetro = baja; reglas en `ReglasOmt`). Peso aproximado: 720p30 22/34/68 Mbps,
+    1080p30 43/100/130 Mbps. Botón «Agregar OMT (vMix en la misma red)» en Ajustes y selector de calidad en el editor.
+  - `OMT/` = emisor en C++ **copiado tal cual de `qfcorp/tubroadcast/omt/`** (tbomt + libvmx, MIT): si se cambia, cambiarlo en los dos.
+    `Sources/SalidaOmt.swift`: salida del `MediaMixer` (sin `StreamSession`), convierte a NV12 BT.709 con `VTPixelTransferSession`, un solo cuadro
+    en camino, y todo lo del emisor en una sola cola. `AnuncioOmt` publica `EQUIPO (Fuente)` en `_omt._tcp` (Bonjour), sin renombrado
+    automático: si otro equipo se llama igual queda `iPhone-2 (Camara1)`.
+  - Al volver de segundo plano se comprueba el puerto (iOS lo puede quitar) y se anuncia otra vez.
+  - Licencia: módulo `omt` **o** `ndi` (las licencias ya emitidas de Completo y Pase 24 h traen `ndi`). Sin eso: 720p, marca de agua y 5 minutos.
+  - Pruebas en `Tests/PruebasOmt.swift` (receptor TCP de verdad). **Falta probar en un iPhone real con vMix.** Sin enviar a Apple ni a TestFlight:
+    falta el sí de dimi; antes, actualizar la ficha y las notas del revisor (red local).
+
 - 22 dic 2026: **TuBroadcast iPhone 1.0.3: ficha en inglés de la App Store** (nombre «TuBroadcast: SRT Live Camera»). `publicar_app_store.py`
   acepta `otros_idiomas` en la ficha (`{"en-US": {nombre, subtitulo, descripcion, palabras_clave, texto_promocional, novedades, url_marketing}}`):
   crea o cambia ese idioma; sin capturas propias Apple muestra las del idioma principal. La app no cambia (ya venía en español e inglés).

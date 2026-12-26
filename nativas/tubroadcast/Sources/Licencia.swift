@@ -16,6 +16,11 @@ enum Modulo {
     static let srt = "srt"
     /// Retorno: escuchar al productor y ver lo que está al aire (como vMix Call).
     static let retorno = "retorno"
+    /// OMT: aparecer como cámara en vMix u OBS dentro de la misma red.
+    static let omt = "omt"
+    /// NDI®: aparecer como fuente NDI dentro de la misma red. También da derecho a OMT: las licencias del plan Completo y
+    /// del Pase de 24 horas emitidas antes de que existiera el módulo «omt» solo traen «ndi».
+    static let ndi = "ndi"
 }
 
 struct Licencia: Codable, Equatable, Sendable {

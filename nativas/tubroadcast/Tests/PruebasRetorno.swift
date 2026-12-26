@@ -11,7 +11,7 @@ final class PruebasRetorno: XCTestCase {
     }
 
     func testDireccionDelRetorno() {
-        XCTAssertNil(ReglasRetorno.problema("srt://149.56.111.193:7020"))
+        XCTAssertNil(ReglasRetorno.problema("srt://203.0.113.10:7020"))
         XCTAssertNil(ReglasRetorno.problema("  srt://192.168.1.10:9000?latency=200  "))
         XCTAssertNotNil(ReglasRetorno.problema(""))
         XCTAssertNotNil(ReglasRetorno.problema("rtmp://servidor/live"), "El retorno solo va por SRT")
@@ -61,10 +61,10 @@ final class PruebasRetorno: XCTestCase {
         XCTAssertEqual(a.bitrateKbps, 3000)
         XCTAssertEqual(a.retornoUrl, "")
         XCTAssertTrue(a.retornoConImagen)
-        a.retornoUrl = "srt://149.56.111.193:7020"
+        a.retornoUrl = "srt://203.0.113.10:7020"
         a.retornoConImagen = false
         let b = Ajustes()
-        XCTAssertEqual(b.retornoUrl, "srt://149.56.111.193:7020")
+        XCTAssertEqual(b.retornoUrl, "srt://203.0.113.10:7020")
         XCTAssertFalse(b.retornoConImagen)
         XCTAssertEqual(b.conexiones.count, 1)
     }

@@ -1,6 +1,6 @@
 /* TuBroadcast - texts in English. The key is the Spanish text. */
 "Ponga un nombre a la conexión." = "Enter a name for the connection.";
-"La dirección debe empezar con rtmp://, rtmps:// o srt://" = "The address must start with rtmp://, rtmps:// or srt://";
+"La dirección debe empezar con rtmp://, rtmps://, srt://, omt:// o ndi://" = "The address must start with rtmp://, rtmps://, srt://, omt:// or ndi://";
 "La dirección no tiene servidor (ejemplo: srt://192.168.1.10:9000)." = "The address has no server (example: srt://192.168.1.10:9000).";
 "En SRT falta el puerto (ejemplo: srt://servidor:9000)." = "SRT needs a port (example: srt://server:9000).";
 "Conexión %ld" = "Connection %ld";
@@ -68,7 +68,7 @@
 "El video va directo de este celular a su destino (YouTube, Facebook, vMix, OBS...). No pasa por servidores de Tukán." = "The video goes straight from this phone to its destination (YouTube, Facebook, vMix, OBS...). It does not go through Tukán servers.";
 "También puede cargar la configuración con un enlace tubroadcast://set/v1?... o larix://set/v1?..." = "You can also load the settings with a link tubroadcast://set/v1?... or larix://set/v1?...";
 "Nombre" = "Name";
-"Dirección (rtmp://, rtmps:// o srt://)" = "Address (rtmp://, rtmps:// or srt://)";
+"Dirección (rtmp://, rtmps://, srt://, omt:// o ndi://)" = "Address (rtmp://, rtmps://, srt://, omt:// or ndi://)";
 "Clave de transmisión (stream key)" = "Stream key";
 "Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123" = "SRT example: srt://server:9000?streamid=camera1&latency=200&passphrase=password123";
 "Conexión" = "Connection";
@@ -111,7 +111,7 @@
 "falta el permiso en Ajustes del iPhone" = "permission is missing in iPhone Settings";
 "otra app está usando la cámara o el micrófono; ciérrala e intenta de nuevo" = "another app is using the camera or the microphone; close it and try again";
 "RTMP y RTMPS sin límites: YouTube, Facebook, Kick, Twitch o tu servidor. Hasta 1080p y sin marca de agua." = "Unlimited RTMP and RTMPS: YouTube, Facebook, Kick, Twitch or your own server. Up to 1080p and no watermark.";
-"RTMP, RTMPS y SRT sin límites (vMix, OBS y cualquier receptor SRT). Hasta 1080p y sin marca de agua." = "Unlimited RTMP, RTMPS and SRT (vMix, OBS and any SRT receiver). Up to 1080p and no watermark.";
+"RTMP, RTMPS, SRT, OMT y NDI® sin límites (vMix, OBS y cualquier receptor SRT, OMT o NDI®). Hasta 1080p (NDI® hasta 720p) y sin marca de agua." = "Unlimited RTMP, RTMPS, SRT, OMT and NDI® (vMix, OBS and any SRT, OMT or NDI® receiver). Up to 1080p (NDI® up to 720p) and no watermark.";
 "Todo sin límites durante 24 horas. Un solo pago, no se renueva." = "Everything unlimited for 24 hours. One payment, it does not renew.";
 "al mes" = "per month";
 "al año" = "per year";
@@ -143,9 +143,9 @@
 "Retorno (escuchar al productor y ver lo que está al aire)" = "Return feed (hear the producer and see what is on air)";
 "Dirección SRT del retorno (srt://)" = "Return feed SRT address (srt://)";
 "Ver la imagen al aire" = "Show the on-air picture";
-"En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno." = "In vMix: Settings → Outputs → SRT (Caller) to your server. Here type the output address, for example srt://149.56.111.193:7020?latency=800. Then tap the headphones button on the camera screen. Use headphones so your microphone does not pick up the return feed.";
+"En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://203.0.113.10:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno." = "In vMix: Settings → Outputs → SRT (Caller) to your server. Here type the output address, for example srt://203.0.113.10:7020?latency=800. Then tap the headphones button on the camera screen. Use headphones so your microphone does not pick up the return feed.";
 "El retorno viene con el plan Completo o el Pase de 24 horas." = "The return feed comes with the Complete plan or the 24-hour pass.";
-"Escriba la dirección SRT del retorno (ejemplo: srt://149.56.111.193:7020)." = "Type the SRT address of the return feed (example: srt://149.56.111.193:7020).";
+"Escriba la dirección SRT del retorno (ejemplo: srt://203.0.113.10:7020)." = "Type the SRT address of the return feed (example: srt://203.0.113.10:7020).";
 "El retorno debe empezar con srt://" = "The return feed address must start with srt://";
 "No se pudo preparar el retorno." = "Could not prepare the return feed.";
 "No se pudo conectar el retorno: %@" = "Could not connect the return feed: %@";
@@ -153,3 +153,32 @@
 "Conectando el retorno..." = "Connecting the return feed...";
 "Retorno: solo audio" = "Return feed: audio only";
 "Retorno cortado, reintentando..." = "Return feed lost, retrying...";
+
+/* OMT (1.0.4) */
+"Baja (recomendada)" = "Low (recommended)";
+"Media" = "Medium";
+"Alta" = "High";
+"Calidad OMT" = "OMT quality";
+"PREVIO" = "PREVIEW";
+"Agregar OMT (vMix en la misma red)" = "Add OMT (vMix on the same network)";
+"OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → NDI / OMT / Desktop Capture." = "OMT sends the video to vMix or OBS over the same Wi-Fi network, with almost no delay. After omt:// goes the name it will appear with, for example omt://Camara1. In vMix: Add Input → NDI / OMT / Desktop Capture.";
+"Peso aproximado a 30 cuadros: %ld Mbps en 720p y %ld Mbps en 1080p. Use Wi-Fi de 5 GHz, cerca del router." = "Approximate load at 30 frames: %ld Mbps in 720p and %ld Mbps in 1080p. Use 5 GHz Wi-Fi, close to the router.";
+"Este control no cambia el OMT: su calidad se elige al editar la conexión." = "This control does not change OMT: its quality is chosen when editing the connection.";
+"OMT «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)" = "OMT «%@»: find it in vMix: Add Input → NDI / OMT / Desktop Capture (same Wi-Fi network)";
+"OMT «%@»: 1 receptor" = "OMT «%@»: 1 receiver";
+"OMT «%@»: %ld receptores" = "OMT «%@»: %ld receivers";
+"Si no aparece, use la dirección directa: %@" = "If it does not appear, use the direct address: %@";
+"No se pudo anunciar en la red (%ld). Permita «Red local» en Ajustes del iPhone → TuBroadcast, o use la dirección directa." = "Could not be announced on the network (%ld). Allow \"Local Network\" in iPhone Settings → TuBroadcast, or use the direct address.";
+"No se pudo abrir la salida OMT: no hay un puerto libre (6400 a 6600)." = "The OMT output could not be opened: no free port (6400 to 6600).";
+
+/* NDI® (1.0.4) */
+"Esta versión no trae NDI®." = "This version does not include NDI®.";
+"Agregar NDI® (vMix, OBS o TriCaster en la misma red)" = "Add NDI® (vMix, OBS or TriCaster on the same network)";
+"NDI® sale siempre en 720p y este control no lo cambia." = "NDI® always goes out in 720p and this control does not change it.";
+"NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / OMT / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router." = "NDI® sends the video to vMix, OBS or TriCaster over the same Wi-Fi network, with almost no delay and up to 720p. After ndi:// goes the name it will appear with, for example ndi://Camara1; if you use several iPhones, give each one a different name. In vMix: Add Input → NDI / OMT / Desktop Capture. It uses a lot of bandwidth: use 5 GHz Wi-Fi, close to the router.";
+"Licencias de terceros de NDI®" = "NDI® third-party licenses";
+"NDI® «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)" = "NDI® «%@»: find it in vMix: Add Input → NDI / OMT / Desktop Capture (same Wi-Fi network)";
+"Si no aparece, permita «Red local» en Ajustes del iPhone → TuBroadcast." = "If it does not appear, allow “Local Network” in iPhone Settings → TuBroadcast.";
+"NDI® «%@»: 1 receptor" = "NDI® «%@»: 1 receiver";
+"NDI® «%@»: %ld receptores" = "NDI® «%@»: %ld receivers";
+"No se pudo abrir la salida NDI® «%@». Pruebe con otro nombre." = "The NDI® output «%@» could not be opened. Try another name.";

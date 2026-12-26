@@ -48,7 +48,7 @@ enum ReglasRetorno {
     /// El retorno solo va por SRT (es lo que tiene vMix sin vMix Call).
     static func problema(_ url: String) -> String? {
         let texto = url.trimmingCharacters(in: .whitespacesAndNewlines)
-        if texto.isEmpty { return tx("Escriba la dirección SRT del retorno (ejemplo: srt://149.56.111.193:7020).") }
+        if texto.isEmpty { return tx("Escriba la dirección SRT del retorno (ejemplo: srt://203.0.113.10:7020).") }
         guard texto.lowercased().hasPrefix("srt://") else { return tx("El retorno debe empezar con srt://") }
         guard let u = URL(string: texto), let host = u.host, !host.isEmpty else {
             return tx("La dirección no tiene servidor (ejemplo: srt://192.168.1.10:9000).")

@@ -90,6 +90,7 @@ struct PantallaPlanes: View {
                 }
             }
             Text(info.descripcion).font(.footnote)
+            if info.tipo == .completo { AvisoNdi(conEnlace: false) }
             Button {
                 Task {
                     switch await tienda.comprar(p) {
