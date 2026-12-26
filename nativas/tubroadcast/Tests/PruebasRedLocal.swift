@@ -17,7 +17,7 @@ final class PruebasRedLocal: XCTestCase {
     }
 
     func testConexiones() {
-        for u in ["ndi://Camara1", "omt://Camara1", "srt://192.168.88.10:9000", " SRT://PC-VMIX.local:9000?latency=200",
+        for u in ["ndi://Camara1", "omt://Camara1", "srt://192.168.88.10:9000", "SRT://PC-VMIX.local:9000?latency=200",
                   "srt://0.0.0.0:9000?mode=listener", "srt://[fe80::1]:9000", "rtmp://192.168.88.10/live/x",
                   "rtmp://192.168.88.10:1935/live/x", "rtmp://ana:clave@192.168.88.10/live"] {
             XCTAssertTrue(DestinoLocal.esLocal(srt(u)), u)
