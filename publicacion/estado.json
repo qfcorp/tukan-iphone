@@ -3,7 +3,8 @@
     "estado": "enviada",
     "fecha": "2026-12-26 07:10 UTC",
     "version_id": "c3fdd993-036e-4753-807a-d839eeb0cfea",
-    "envio_id": "c4e3fd7f-28f9-4e50-9f03-a36be208a773"
+    "envio_id": "c4e3fd7f-28f9-4e50-9f03-a36be208a773",
+    "apple": "WAITING_FOR_REVIEW"
   },
   "envivo": {
     "estado": "aprobada",
