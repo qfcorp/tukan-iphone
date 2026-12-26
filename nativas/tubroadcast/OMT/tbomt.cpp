@@ -5,6 +5,8 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/in.h>
 #include <netinet/tcp.h>
 #include <poll.h>
@@ -51,6 +53,36 @@ template <typename T> void poner(uint8_t *&p, T v) { memcpy(p, &v, sizeof v); p 
 
 void cabeza(uint8_t *p, int tipo, int64_t t, int32_t largo) {
     poner<uint8_t>(p, 1); poner<uint8_t>(p, (uint8_t)tipo); poner<int64_t>(p, t); poner<uint16_t>(p, 0); poner<int32_t>(p, largo);
+}
+
+// OMT no tiene clave: quien entra por los datos móviles (algunas operadoras dan una IPv6 pública) no debe ver la cámara.
+// Pasa todo lo demás: Wi-Fi, punto de acceso, cable, USB, VPN y el mismo celular.
+bool esRedMovil(const char *n) {
+    for (const char *m : {"rmnet", "r_rmnet", "rev_rmnet", "v4-", "clat", "ccmni", "ccemni", "pdp", "seth", "wwan", "cdma", "ppp"})
+        if (!strncmp(n, m, strlen(m))) return true;
+    return false;
+}
+
+bool vinoPorDatosMoviles(int s) {
+    sockaddr_storage d{}; socklen_t largo = sizeof d;
+    if (getsockname(s, (sockaddr *)&d, &largo) != 0) return true;
+    in6_addr v6{}; in_addr v4{}; bool es4 = d.ss_family == AF_INET;
+    if (es4) v4 = ((sockaddr_in *)&d)->sin_addr;
+    else {
+        v6 = ((sockaddr_in6 *)&d)->sin6_addr;
+        if (IN6_IS_ADDR_V4MAPPED(&v6)) { es4 = true; memcpy(&v4, (const uint8_t *)&v6 + 12, 4); }
+    }
+    ifaddrs *redes = nullptr;
+    bool movil = !es4;   // si no se sabe por dónde entró: IPv4 pasa, IPv6 (que puede ser pública) no
+    if (getifaddrs(&redes) != 0) return movil;
+    for (ifaddrs *r = redes; r; r = r->ifa_next) {
+        if (!r->ifa_addr || !r->ifa_name) continue;
+        bool igual = es4 ? r->ifa_addr->sa_family == AF_INET && ((sockaddr_in *)r->ifa_addr)->sin_addr.s_addr == v4.s_addr
+                         : r->ifa_addr->sa_family == AF_INET6 && !memcmp(&((sockaddr_in6 *)r->ifa_addr)->sin6_addr, &v6, 16);
+        if (igual) { movil = esRedMovil(r->ifa_name); break; }
+    }
+    freeifaddrs(redes);
+    return movil;
 }
 
 std::string xml(const char *s) {
@@ -246,12 +278,21 @@ struct tb_omt {
             }
             int s = accept(fd, nullptr, nullptr);
             if (s < 0) { if (errno == EMFILE || errno == ENFILE) std::this_thread::sleep_for(std::chrono::milliseconds(200)); continue; }
-            if (lista().size() >= MAX_CLIENTES) { close(s); continue; }
+            if (vinoPorDatosMoviles(s) || lista().size() >= MAX_CLIENTES) { close(s); continue; }
             int si = 1, buf = 262144;
             fcntl(s, F_SETFL, fcntl(s, F_GETFL, 0) & ~O_NONBLOCK);
             fcntl(s, F_SETFD, FD_CLOEXEC);
             setsockopt(s, IPPROTO_TCP, TCP_NODELAY, &si, sizeof si);
+            // Si la PC se apaga o se desconecta el cable, se nota en unos 11 s y no en 2 horas
+            int quieto = 5, cada = 2, veces = 3;
             setsockopt(s, SOL_SOCKET, SO_KEEPALIVE, &si, sizeof si);
+#ifdef TCP_KEEPIDLE
+            setsockopt(s, IPPROTO_TCP, TCP_KEEPIDLE, &quieto, sizeof quieto);
+#else
+            setsockopt(s, IPPROTO_TCP, TCP_KEEPALIVE, &quieto, sizeof quieto);
+#endif
+            setsockopt(s, IPPROTO_TCP, TCP_KEEPINTVL, &cada, sizeof cada);
+            setsockopt(s, IPPROTO_TCP, TCP_KEEPCNT, &veces, sizeof veces);
             setsockopt(s, SOL_SOCKET, SO_SNDBUF, &buf, sizeof buf);   // chico: que el retraso no se acumule en el sistema
 #ifdef SO_NOSIGPIPE
             setsockopt(s, SOL_SOCKET, SO_NOSIGPIPE, &si, sizeof si);
