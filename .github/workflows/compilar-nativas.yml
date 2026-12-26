@@ -42,9 +42,6 @@ jobs:
           TB_NDI: obligatorio
         run: bash nativas/tubroadcast/preparar.sh
 
-      - name: Preguntas a la licencia y la documentacion de NDI (solo cuentas, sin copiar texto)
-        run: xcrun swift nativas/tubroadcast/prueba_ndi/preguntas_ndi.swift terceros/ndi
-
       # El mismo puente en C++ de la app, con el NDI de verdad y un receptor NDI en esta Mac.
       - name: Probar el puente NDI con un receptor de verdad (Mac)
         run: |

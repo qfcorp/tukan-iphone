@@ -116,7 +116,7 @@ final class Motor: ObservableObject {
         return true
     }
 
-    static func capturaPosible(pedida: Resolucion, admite1080: Bool) -> Resolucion {
+    nonisolated static func capturaPosible(pedida: Resolucion, admite1080: Bool) -> Resolucion {
         pedida == .p1080 && admite1080 ? .p1080 : .p720
     }
 

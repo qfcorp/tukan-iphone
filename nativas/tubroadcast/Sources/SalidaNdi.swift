@@ -75,8 +75,9 @@ final class SalidaNdi: SalidaRed, @unchecked Sendable {
 
     override func crearEmisor() -> EmisorRed? { fabrica.crear(fuente) }
 
-    /// NDI no dice si iOS le quitó la red mientras la app estaba guardada: si nadie lo recibe, se abre y se anuncia de nuevo.
-    override func sigueViva(_ emisor: EmisorRed) -> Bool { emisor.estado().receptores > 0 }
+    /// NDI no dice si iOS le cerró la red mientras la app estaba guardada: al volver se abre siempre de nuevo.
+    /// Los receptores se reconectan solos por el nombre. (Motor solo lo pregunta si la app estuvo en segundo plano.)
+    override func sigueViva(_ emisor: EmisorRed) -> Bool { false }
 }
 
 /// Lo que se ve en la cámara mientras transmite por NDI.

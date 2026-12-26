@@ -248,11 +248,7 @@ final class PruebasNdi: XCTestCase {
         f.hechos[0].estadoFalso = EstadoSalida(receptores: 2, enPrevio: true)
         motor.tic()
         try await hasta("receptores y previo") { motor.ndi == VistaNdi(fuente: "Cancha Sur", receptores: 2, enPrevio: true) }
-        // Con receptores, volver a la app no lo corta; sin receptores, se anuncia de nuevo.
-        motor.volverAPrimerPlano(trasSegundoPlano: true)
-        try await Task.sleep(nanoseconds: 300_000_000)
-        XCTAssertEqual(f.hechos.count, 1)
-        f.hechos[0].estadoFalso = EstadoSalida()
+        // Volver del Centro de control no la toca; si la app estuvo guardada, se abre y se anuncia de nuevo.
         motor.volverAPrimerPlano(trasSegundoPlano: false)
         try await Task.sleep(nanoseconds: 300_000_000)
         XCTAssertEqual(f.hechos.count, 1)

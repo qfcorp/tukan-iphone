@@ -216,6 +216,22 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 26 dic 2026: **TuBroadcast iPhone 1.0.4: salida NDI®** (al lado de OMT, misma versión 1.0.4). NDI® is a registered trademark of Vizrt NDI AB (https://ndi.video).
+  - Conexión `ndi://Camara1` (mismas reglas de nombre que OMT, ahora en `ReglasRed`). Siempre máximo 1280x720, como en Android. Botón «Agregar NDI®»
+    en Ajustes. Módulo `ndi`; sin él: 720p, marca de agua y 5 minutos.
+  - **El SDK NO va en este repo (es público)**: `nativas/tubroadcast/bajar_ndi.sh` lo baja en la Mac de Actions a `terceros/ndi/` (.gitignore), comprueba la
+    firma del paquete y no lo instala. No subirlo como artifact ni a la caché, y no mostrar su contenido en los registros.
+    `preparar.sh`: `TB_NDI=obligatorio` falla si no se puede bajar (así están `compilar-nativas.yml` y `subir-testflight.yml`); `TB_NDI=no` no lo baja.
+  - Con SDK, `NDI.xcconfig` define `TB_CON_NDI` y enlaza `libndi_ios.a` **solo para iPhone de verdad**: la librería trae arm64 (iPhone) y x86_64, no arm64
+    de simulador. En el simulador, o sin SDK, la app compila igual y dice «Esta versión no trae NDI®».
+  - `NDI/tbndi.cpp` = puente C (sin cabeceras del SDK en `tbndi.h`). `Sources/SalidaRed.swift` = lo común de OMT y NDI (cola única, un cuadro en camino,
+    NV12 BT.709, audio); `SalidaOmt.swift` y `SalidaNdi.swift` solo traen su emisor (`EmisorRed`) y sus reglas.
+  - NDI se anuncia solo por mDNS: `_ndi._tcp` en `NSBonjourServices`. Sin receptores no se convierte ni se manda nada.
+    Si la app estuvo en segundo plano, al volver se cierra y se abre la fuente de nuevo.
+  - Pruebas: `Tests/PruebasNdi.swift` (emisor falso), `prueba_ndi/prueba_ndi_mac.cpp` (el mismo puente con el NDI de verdad y un receptor en la Mac) y el
+    paso «Compilar para iPhone de verdad con NDI» (Release, sin firmar; también cubre OMT). **Falta probar en un iPhone real con vMix.**
+  - **1080p de verdad**: HaishinKit captura en 720p si no se le dice otra cosa, así que «1080p» era una ampliación. Ahora `Motor.prepararCaptura` pone la
+    cámara en 1080p solo cuando lo que sale es 1080p y la cámara lo da a esos cuadros por segundo; si no, sigue en 720p.
 - 26 dic 2026: **TuBroadcast iPhone 1.0.4: salida OMT** (Open Media Transport, red local, para vMix y OBS; en iPhone hace el papel del NDI de Android).
   - Conexión `omt://Camara1?calidad=baja|media|alta` (sin parámetro = baja; reglas en `ReglasOmt`). Peso aproximado: 720p30 22/34/68 Mbps,
     1080p30 43/100/130 Mbps. Botón «Agregar OMT (vMix en la misma red)» en Ajustes y selector de calidad en el editor.
