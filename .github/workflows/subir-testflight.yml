@@ -95,7 +95,8 @@ jobs:
         run: |
           APP="${{ matrix.app }}"
           if [ "$APP" = "tubroadcast" ]; then
-            bash nativas/tubroadcast/preparar.sh
+            # Baja el SDK de NDI; si no se puede, FALLA (no se publica sin NDI en silencio)
+            TB_NDI=obligatorio bash nativas/tubroadcast/preparar.sh
           else
             python3 herramientas/generar.py "$APP"
             (cd "construir/$APP" && xcodegen generate)

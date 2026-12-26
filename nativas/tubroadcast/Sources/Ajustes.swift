@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// Un destino de transmision: rtmp://, rtmps://, srt:// u omt:// (esta última, dentro de la misma red)
+/// Un destino de transmision: rtmp://, rtmps://, srt://, omt:// o ndi:// (estas dos, dentro de la misma red)
 struct Conexion: Codable, Identifiable, Equatable {
     var id = UUID()
     var nombre: String
@@ -14,12 +14,17 @@ struct Conexion: Codable, Identifiable, Equatable {
         if u.hasPrefix("rtmps://") { return "RTMPS" }
         if u.hasPrefix("rtmp://") { return "RTMP" }
         if ReglasOmt.esOmt(url) { return "OMT" }
+        if ReglasNdi.esNdi(url) { return "NDI" }
         return "?"
     }
+
+    /// Con la marca como la pide NDI: NDI®.
+    var tipoVisible: String { tipo == "NDI" ? "NDI®" : tipo }
 
     /// Direccion completa que entiende HaishinKit (RTMP lleva la clave al final).
     var direccionFinal: URL? {
         if tipo == "OMT" { return ReglasOmt.direccion(url: url, nombreConexion: nombre) }
+        if tipo == "NDI" { return ReglasNdi.direccion(url: url, nombreConexion: nombre) }
         var texto = url.trimmingCharacters(in: .whitespacesAndNewlines)
         if tipo.hasPrefix("RTMP") && !clave.isEmpty {
             if texto.hasSuffix("/") { texto.removeLast() }
@@ -31,8 +36,8 @@ struct Conexion: Codable, Identifiable, Equatable {
     /// Explica en palabras simples que esta mal (o nil si esta bien).
     var problema: String? {
         if nombre.trimmingCharacters(in: .whitespaces).isEmpty { return tx("Ponga un nombre a la conexión.") }
-        if tipo == "?" { return tx("La dirección debe empezar con rtmp://, rtmps://, srt:// u omt://") }
-        if tipo == "OMT" { return nil }   // OMT no lleva servidor: solo el nombre con el que aparece
+        if tipo == "?" { return tx("La dirección debe empezar con rtmp://, rtmps://, srt://, omt:// o ndi://") }
+        if tipo == "OMT" || tipo == "NDI" { return nil }   // no llevan servidor: solo el nombre con el que aparece
         guard let u = URL(string: url.trimmingCharacters(in: .whitespaces)), let host = u.host, !host.isEmpty else {
             return tx("La dirección no tiene servidor (ejemplo: srt://192.168.1.10:9000).")
         }

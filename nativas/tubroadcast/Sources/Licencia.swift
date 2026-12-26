@@ -18,8 +18,8 @@ enum Modulo {
     static let retorno = "retorno"
     /// OMT: aparecer como cámara en vMix u OBS dentro de la misma red.
     static let omt = "omt"
-    /// NDI (solo Android). En iPhone sirve para reconocer las licencias del plan Completo y del Pase de 24 horas
-    /// emitidas antes de que existiera el módulo «omt»: traen «ndi» y también dan derecho a OMT.
+    /// NDI®: aparecer como fuente NDI dentro de la misma red. También da derecho a OMT: las licencias del plan Completo y
+    /// del Pase de 24 horas emitidas antes de que existiera el módulo «omt» solo traen «ndi».
     static let ndi = "ndi"
 }
 

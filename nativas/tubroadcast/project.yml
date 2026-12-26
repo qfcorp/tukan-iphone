@@ -22,6 +22,15 @@ targets:
         compilerFlags: "-std=c++17 -fdeclspec"
       - path: OMT/vmx
         compilerFlags: "-std=c++17 -fdeclspec -O3 -w"
+      # Puente con NDI. Sin el SDK (terceros/ndi, lo baja bajar_ndi.sh) compila igual y la app dice que no lo trae.
+      - NDI
+      # Licencias de terceros que el SDK de NDI pide incluir en la app (vacia si no se bajo).
+      - path: Licencias
+        buildPhase: resources
+        optional: true
+    configFiles:
+      Debug: NDI.xcconfig
+      Release: NDI.xcconfig
     dependencies:
       - package: HaishinKit
         product: HaishinKit
@@ -47,7 +56,7 @@ targets:
         NSMicrophoneUsageDescription: Para transmitir en vivo el audio del micrófono.
         NSPhotoLibraryAddUsageDescription: Para guardar las grabaciones en la Galería.
         NSLocalNetworkUsageDescription: Para enviar el video a vMix u OBS en la misma red.
-        NSBonjourServices: ["_omt._tcp"]
+        NSBonjourServices: ["_omt._tcp", "_ndi._tcp"]
         UIBackgroundModes: [audio]
         CFBundleURLTypes:
           - CFBundleURLName: com.tukansoftware.tubroadcast

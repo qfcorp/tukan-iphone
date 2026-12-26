@@ -1,6 +1,6 @@
 /* TuBroadcast - textos en español (idioma por defecto). La clave es el mismo texto. */
 "Ponga un nombre a la conexión." = "Ponga un nombre a la conexión.";
-"La dirección debe empezar con rtmp://, rtmps://, srt:// u omt://" = "La dirección debe empezar con rtmp://, rtmps://, srt:// u omt://";
+"La dirección debe empezar con rtmp://, rtmps://, srt://, omt:// o ndi://" = "La dirección debe empezar con rtmp://, rtmps://, srt://, omt:// o ndi://";
 "La dirección no tiene servidor (ejemplo: srt://192.168.1.10:9000)." = "La dirección no tiene servidor (ejemplo: srt://192.168.1.10:9000).";
 "En SRT falta el puerto (ejemplo: srt://servidor:9000)." = "En SRT falta el puerto (ejemplo: srt://servidor:9000).";
 "Conexión %ld" = "Conexión %ld";
@@ -68,7 +68,7 @@
 "El video va directo de este celular a su destino (YouTube, Facebook, vMix, OBS...). No pasa por servidores de Tukán." = "El video va directo de este celular a su destino (YouTube, Facebook, vMix, OBS...). No pasa por servidores de Tukán.";
 "También puede cargar la configuración con un enlace tubroadcast://set/v1?... o larix://set/v1?..." = "También puede cargar la configuración con un enlace tubroadcast://set/v1?... o larix://set/v1?...";
 "Nombre" = "Nombre";
-"Dirección (rtmp://, rtmps://, srt:// u omt://)" = "Dirección (rtmp://, rtmps://, srt:// u omt://)";
+"Dirección (rtmp://, rtmps://, srt://, omt:// o ndi://)" = "Dirección (rtmp://, rtmps://, srt://, omt:// o ndi://)";
 "Clave de transmisión (stream key)" = "Clave de transmisión (stream key)";
 "Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123" = "Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123";
 "Conexión" = "Conexión";
@@ -111,7 +111,7 @@
 "falta el permiso en Ajustes del iPhone" = "falta el permiso en Ajustes del iPhone";
 "otra app está usando la cámara o el micrófono; ciérrala e intenta de nuevo" = "otra app está usando la cámara o el micrófono; ciérrala e intenta de nuevo";
 "RTMP y RTMPS sin límites: YouTube, Facebook, Kick, Twitch o tu servidor. Hasta 1080p y sin marca de agua." = "RTMP y RTMPS sin límites: YouTube, Facebook, Kick, Twitch o tu servidor. Hasta 1080p y sin marca de agua.";
-"RTMP, RTMPS, SRT y OMT sin límites (vMix, OBS y cualquier receptor SRT u OMT). Hasta 1080p y sin marca de agua." = "RTMP, RTMPS, SRT y OMT sin límites (vMix, OBS y cualquier receptor SRT u OMT). Hasta 1080p y sin marca de agua.";
+"RTMP, RTMPS, SRT, OMT y NDI® sin límites (vMix, OBS y cualquier receptor SRT, OMT o NDI®). Hasta 1080p (NDI® hasta 720p) y sin marca de agua." = "RTMP, RTMPS, SRT, OMT y NDI® sin límites (vMix, OBS y cualquier receptor SRT, OMT o NDI®). Hasta 1080p (NDI® hasta 720p) y sin marca de agua.";
 "Todo sin límites durante 24 horas. Un solo pago, no se renueva." = "Todo sin límites durante 24 horas. Un solo pago, no se renueva.";
 "al mes" = "al mes";
 "al año" = "al año";
@@ -170,3 +170,15 @@
 "Si no aparece, use la dirección directa: %@" = "Si no aparece, use la dirección directa: %@";
 "No se pudo anunciar en la red (%ld). Permita «Red local» en Ajustes del iPhone → TuBroadcast, o use la dirección directa." = "No se pudo anunciar en la red (%ld). Permita «Red local» en Ajustes del iPhone → TuBroadcast, o use la dirección directa.";
 "No se pudo abrir la salida OMT: no hay un puerto libre (6400 a 6600)." = "No se pudo abrir la salida OMT: no hay un puerto libre (6400 a 6600).";
+
+/* NDI® (1.0.4) */
+"Esta versión no trae NDI®." = "Esta versión no trae NDI®.";
+"Agregar NDI® (vMix, OBS o TriCaster en la misma red)" = "Agregar NDI® (vMix, OBS o TriCaster en la misma red)";
+"NDI® sale siempre en 720p y este control no lo cambia." = "NDI® sale siempre en 720p y este control no lo cambia.";
+"NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router." = "NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router.";
+"Licencias de terceros de NDI®" = "Licencias de terceros de NDI®";
+"NDI® «%@»: búscalo en vMix: Add Input → NDI / Desktop Capture (misma red Wi-Fi)" = "NDI® «%@»: búscalo en vMix: Add Input → NDI / Desktop Capture (misma red Wi-Fi)";
+"Si no aparece, permita «Red local» en Ajustes del iPhone → TuBroadcast." = "Si no aparece, permita «Red local» en Ajustes del iPhone → TuBroadcast.";
+"NDI® «%@»: 1 receptor" = "NDI® «%@»: 1 receptor";
+"NDI® «%@»: %ld receptores" = "NDI® «%@»: %ld receptores";
+"No se pudo abrir la salida NDI® «%@». Pruebe con otro nombre." = "No se pudo abrir la salida NDI® «%@». Pruebe con otro nombre.";

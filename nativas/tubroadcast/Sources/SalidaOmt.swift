@@ -1,11 +1,8 @@
 // Salida OMT (Open Media Transport): el iPhone aparece como cámara en vMix u OBS dentro de la misma red Wi-Fi.
 // El emisor (red + compresión VMX) está en C++ en OMT/ y es el mismo de Android. Aquí va lo del iPhone:
-// recibir los cuadros y el audio del mezclador de HaishinKit, pasarlos al tamaño pedido y anunciarse por Bonjour.
-import AVFoundation
-import CoreMedia
-import HaishinKit
-import UIKit
-import VideoToolbox
+// la dirección omt://, el enganche con ese emisor y el anuncio por Bonjour. El video y el audio llegan de SalidaRed.
+import CoreGraphics
+import Foundation
 
 // MARK: - Dirección omt://Nombre?calidad=baja|media|alta
 
@@ -42,41 +39,19 @@ enum CalidadOmt: String, CaseIterable, Identifiable {
 
 enum ReglasOmt {
     static let prefijo = "omt://"
-    static let maxNombre = 40
-    static let nombrePorDefecto = "TuBroadcast"
     static let tipoBonjour = "_omt._tcp."
     /// Límite de un nombre de servicio en DNS-SD (y del receptor oficial).
     static let maxBytesBonjour = 63
 
     static func esOmt(_ url: String) -> Bool {
-        url.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().hasPrefix(prefijo)
+        ReglasRed.empieza(url, prefijo)
     }
 
-    /// Separa lo que va después de omt:// en (nombre tal como se escribió, parámetros).
-    private static func partes(_ url: String) -> (nombre: String, consulta: String) {
-        let limpio = url.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard esOmt(limpio) else { return ("", "") }
-        let resto = limpio.dropFirst(prefijo.count)
-        guard let i = resto.firstIndex(of: "?") else { return (String(resto), "") }
-        return (String(resto[..<i]), String(resto[resto.index(after: i)...]))
-    }
-
-    private static func limpiar(_ texto: String) -> String {
-        let sinControl = String(texto.unicodeScalars.filter { !CharacterSet.controlCharacters.contains($0) })
-        let recortado = String(sinControl.trimmingCharacters(in: .whitespaces).prefix(maxNombre))
-        return recortado.trimmingCharacters(in: .whitespaces)
-    }
+    private static func partes(_ url: String) -> (nombre: String, consulta: String) { ReglasRed.partes(url, prefijo: prefijo) }
 
     /// Nombre de la fuente: lo que va después de omt://; si está vacío, el nombre de la conexión; si no, «TuBroadcast».
     static func fuente(url: String, nombreConexion: String) -> String {
-        var nombre = partes(url).nombre
-        nombre = nombre.removingPercentEncoding ?? nombre
-        while nombre.hasSuffix("/") { nombre.removeLast() }
-        for candidato in [nombre, nombreConexion] {
-            let listo = limpiar(candidato)
-            if !listo.isEmpty { return listo }
-        }
-        return nombrePorDefecto
+        ReglasRed.fuente(url: url, nombreConexion: nombreConexion, prefijo: prefijo)
     }
 
     /// Calidad de la dirección (sin parámetro, o si no se entiende = baja).
@@ -95,9 +70,7 @@ enum ReglasOmt {
 
     /// Dirección normalizada (con los espacios y tildes codificados).
     static func direccion(url: String, nombreConexion: String) -> URL? {
-        var permitidos = CharacterSet.alphanumerics.intersection(CharacterSet(charactersIn: "\u{21}"..."\u{7E}"))
-        permitidos.insert(charactersIn: "-._~")
-        let nombre = fuente(url: url, nombreConexion: nombreConexion).addingPercentEncoding(withAllowedCharacters: permitidos) ?? ""
+        let nombre = ReglasRed.codificar(fuente(url: url, nombreConexion: nombreConexion))
         return URL(string: "\(prefijo)\(nombre)?calidad=\(calidad(url: url).rawValue)")
     }
 
@@ -105,7 +78,7 @@ enum ReglasOmt {
     /// El receptor corta en el primer «(»: por eso el equipo va sin paréntesis («iPhone de Ana (2)» → «iPhone de Ana 2»).
     /// - Parameter numero: 2, 3… cuando ya hay otro equipo con el mismo nombre en la red.
     static func nombreBonjour(equipo: String, fuente: String, numero: Int = 1) -> String {
-        let sinParentesis = limpiar(equipo.filter { $0 != "(" && $0 != ")" })
+        let sinParentesis = ReglasRed.limpiar(equipo.filter { $0 != "(" && $0 != ")" })
         let equipoLimpio = sinParentesis.isEmpty ? "iPhone" : sinParentesis
         let sufijo = numero > 1 ? "-\(numero)" : ""
         let libre = maxBytesBonjour - 3 - sufijo.utf8.count   // « (» y «)»
@@ -123,208 +96,56 @@ enum ReglasOmt {
     }
 }
 
-/// Deja pasar solo los cuadros por segundo pedidos (la cámara o el mezclador pueden entregar más).
-struct RitmoCuadros {
-    private let periodo: Double
-    private var siguiente: Double?
+// MARK: - Emisor
 
-    init(fps: Int) { periodo = 1 / Double(max(fps, 1)) }
+/// El emisor OMT en C++ visto desde SalidaRed.
+private final class EmisorOmt: EmisorRed {
+    let o: OpaquePointer
+    init?(calidad: CalidadOmt) {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        guard let o = tb_omt_crear("TuBroadcast iPhone", version, calidad.valorC) else { return nil }
+        self.o = o
+    }
 
-    mutating func toca(_ t: Double) -> Bool {
-        guard let s = siguiente, abs(t - s) < 1 else {   // primer cuadro, o el reloj saltó
-            siguiente = t + periodo
-            return true
-        }
-        if t < s - periodo / 4 { return false }
-        siguiente = t > s + periodo ? t + periodo : s + periodo
+    var puerto: Int { Int(tb_omt_puerto(o)) }
+    var pideVideo: Bool { tb_omt_pide_video(o) != 0 }
+    var pideAudio: Bool { true }   // el emisor decide a quién le manda
+
+    func video(_ c: CuadroNV12, fps: Int) {
+        _ = tb_omt_video(o, Int32(TB_OMT_NV12), c.y, Int32(c.pasoY), c.uv, Int32(c.pasoUV), Int32(c.ancho), Int32(c.alto), Int32(fps))
+    }
+
+    func audio(_ canales: [UnsafePointer<Float>?], muestras: Int, hz: Int) {
+        _ = tb_omt_audio_f32(o, canales, Int32(muestras), Int32(canales.count), Int32(hz))
+    }
+
+    func audio16(_ intercalado: UnsafePointer<Int16>, muestras: Int, canales: Int, hz: Int) -> Bool {
+        _ = tb_omt_audio16(o, intercalado, Int32(muestras), Int32(canales), Int32(hz))
         return true
     }
+
+    func estado() -> EstadoSalida {
+        var e = tb_omt_estado()
+        tb_omt_leer_estado(o, &e)
+        return EstadoSalida(receptores: Int(e.receptores), alAire: e.al_aire != 0, enPrevio: e.en_previo != 0, bytes: e.bytes)
+    }
+
+    func cerrar() { tb_omt_cerrar(o) }
 }
 
-// MARK: - Salida del mezclador
-
-/// Recibe el video y el audio del mezclador y los entrega al emisor OMT.
-/// Todo lo que toca al emisor pasa por una sola cola: así nunca se cierra mientras se está mandando algo.
-final class SalidaOmt: MediaMixerOutput, @unchecked Sendable {
-    struct Estado: Equatable {
-        var receptores = 0
-        var alAire = false
-        var enPrevio = false
-        var bytes: Int64 = 0
-    }
-
-    let fuente: String
+/// Salida OMT: abre un puerto (6400 a 6600) y atiende a los receptores.
+final class SalidaOmt: SalidaRed, @unchecked Sendable {
     let calidad: CalidadOmt
-    let tamano: CGSize
-    let fps: Int
-
-    /// UInt8.max = lo que sale del mezclador (con la marca de agua y el silencio ya aplicados).
-    let videoTrackId: UInt8? = UInt8.max
-    let audioTrackId: UInt8? = UInt8.max
-
-    private let cola = DispatchQueue(label: "com.tukansoftware.tubroadcast.omt", qos: .userInitiated)
-    // Solo se tocan dentro de la cola:
-    private var emisor: OpaquePointer?
-    private var transferencia: VTPixelTransferSession?
-    private var pool: CVPixelBufferPool?
-    private var planos: [Float] = []
-    // Con candado: un solo cuadro en camino a la vez.
-    private let candado = NSLock()
-    private var ocupado = false
-    private var ritmo: RitmoCuadros
 
     init(fuente: String, calidad: CalidadOmt, tamano: CGSize, fps: Int) {
-        self.fuente = fuente; self.calidad = calidad; self.tamano = tamano; self.fps = fps
-        ritmo = RitmoCuadros(fps: fps)
+        self.calidad = calidad
+        super.init(fuente: fuente, tamano: tamano, fps: fps)
     }
 
-    deinit {
-        if let emisor { tb_omt_cerrar(emisor) }
-        if let transferencia { VTPixelTransferSessionInvalidate(transferencia) }
-    }
-
-    /// Abre el puerto. Devuelve nil si no hay ninguno libre.
-    func abrir() async -> Int? {
-        await enCola { self.emisor == nil ? self.crear() : Int(tb_omt_puerto(self.emisor)) }
-    }
-
-    /// Corta a los receptores y suelta el puerto. Al volver, ya está libre. Se puede llamar más de una vez.
-    func cerrar() async {
-        await enCola { self.destruir() }
-    }
-
-    func estado() async -> Estado {
-        await enCola {
-            guard let o = self.emisor else { return Estado() }
-            var e = tb_omt_estado()
-            tb_omt_leer_estado(o, &e)
-            return Estado(receptores: Int(e.receptores), alAire: e.al_aire != 0, enPrevio: e.en_previo != 0, bytes: e.bytes)
-        }
-    }
+    override func crearEmisor() -> EmisorRed? { EmisorOmt(calidad: calidad) }
 
     /// iOS puede quitarle el puerto a una app suspendida. Al volver se comprueba y, si hace falta, se abre otra vez.
-    /// Devuelve el puerto que quedó (nil si no se pudo abrir o si ya estaba cerrada).
-    func revisarPuerto() async -> Int? {
-        await enCola {
-            guard let o = self.emisor else { return nil }
-            let puerto = Int(tb_omt_puerto(o))
-            if RedLocal.contesta(puerto: puerto) { return puerto }
-            self.destruir()
-            return self.crear()
-        }
-    }
-
-    private func enCola<T>(_ trabajo: @escaping () -> T) async -> T {
-        await withCheckedContinuation { c in cola.async { c.resume(returning: trabajo()) } }
-    }
-
-    private func crear() -> Int? {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
-        emisor = tb_omt_crear("TuBroadcast iPhone", version, calidad.valorC)
-        return emisor.map { Int(tb_omt_puerto($0)) }
-    }
-
-    private func destruir() {
-        if let emisor { tb_omt_cerrar(emisor) }
-        emisor = nil
-    }
-
-    // MARK: MediaMixerOutput
-
-    func selectTrack(_ id: UInt8?, mediaType: CMFormatDescription.MediaType) async {}
-
-    func mixer(_ mixer: MediaMixer, didOutput sampleBuffer: CMSampleBuffer) {
-        let pts = sampleBuffer.presentationTimeStamp
-        let t = pts.isNumeric ? pts.seconds : ProcessInfo.processInfo.systemUptime
-        candado.lock()
-        let sirve = !ocupado && ritmo.toca(t)
-        if sirve { ocupado = true }
-        candado.unlock()
-        guard sirve else { return }   // todavía se está comprimiendo el anterior, o sobra para los cuadros pedidos
-        cola.async {
-            self.mandarVideo(sampleBuffer)
-            self.candado.lock(); self.ocupado = false; self.candado.unlock()
-        }
-    }
-
-    func mixer(_ mixer: MediaMixer, didOutput buffer: AVAudioPCMBuffer, when: AVAudioTime) {
-        cola.async { self.mandarAudio(buffer) }
-    }
-
-    // MARK: Video
-
-    private func mandarVideo(_ muestra: CMSampleBuffer) {
-        guard let o = emisor, tb_omt_pide_video(o) != 0,
-              let imagen = CMSampleBufferGetImageBuffer(muestra), let nv12 = convertir(imagen) else { return }
-        CVPixelBufferLockBaseAddress(nv12, .readOnly)
-        defer { CVPixelBufferUnlockBaseAddress(nv12, .readOnly) }
-        guard let y = CVPixelBufferGetBaseAddressOfPlane(nv12, 0), let uv = CVPixelBufferGetBaseAddressOfPlane(nv12, 1) else { return }
-        _ = tb_omt_video(o, Int32(TB_OMT_NV12),
-                         y.assumingMemoryBound(to: UInt8.self), Int32(CVPixelBufferGetBytesPerRowOfPlane(nv12, 0)),
-                         uv.assumingMemoryBound(to: UInt8.self), Int32(CVPixelBufferGetBytesPerRowOfPlane(nv12, 1)),
-                         Int32(tamano.width), Int32(tamano.height), Int32(fps))
-    }
-
-    /// Pasa el cuadro (cámara NV12 o mezclador BGRA) al tamaño pedido en NV12, rango de video, BT.709.
-    /// Si la proporción no calza, van franjas negras: no se recorta ni se estira la imagen.
-    private func convertir(_ origen: CVPixelBuffer) -> CVPixelBuffer? {
-        if pool == nil {
-            let atributos: [CFString: Any] = [
-                kCVPixelBufferPixelFormatTypeKey: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
-                kCVPixelBufferWidthKey: Int(tamano.width), kCVPixelBufferHeightKey: Int(tamano.height),
-                kCVPixelBufferIOSurfacePropertiesKey: [CFString: Any]()]
-            CVPixelBufferPoolCreate(nil, nil, atributos as CFDictionary, &pool)
-        }
-        if transferencia == nil {
-            VTPixelTransferSessionCreate(allocator: nil, pixelTransferSessionOut: &transferencia)
-            if let transferencia {
-                VTSessionSetProperty(transferencia, key: kVTPixelTransferPropertyKey_ScalingMode, value: kVTScalingMode_Letterbox)
-                VTSessionSetProperty(transferencia, key: kVTPixelTransferPropertyKey_DestinationColorPrimaries, value: kCVImageBufferColorPrimaries_ITU_R_709_2)
-                VTSessionSetProperty(transferencia, key: kVTPixelTransferPropertyKey_DestinationYCbCrMatrix, value: kCVImageBufferYCbCrMatrix_ITU_R_709_2)
-                VTSessionSetProperty(transferencia, key: kVTPixelTransferPropertyKey_RealTime, value: kCFBooleanTrue)
-            }
-        }
-        guard let pool, let transferencia else { return nil }
-        var destino: CVPixelBuffer?
-        guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &destino) == kCVReturnSuccess, let destino else { return nil }
-        return VTPixelTransferSessionTransferImage(transferencia, from: origen, to: destino) == noErr ? destino : nil
-    }
-
-    // MARK: Audio
-
-    private func mandarAudio(_ b: AVAudioPCMBuffer) {
-        guard let o = emisor else { return }
-        let n = Int(b.frameLength), canales = Int(b.format.channelCount), paso = b.stride
-        let hz = Int32(b.format.sampleRate.rounded())
-        guard n > 0, canales > 0 else { return }
-        if let f = b.floatChannelData {
-            if paso == 1 {
-                let punteros: [UnsafePointer<Float>?] = (0..<canales).map { UnsafePointer(f[$0]) }
-                _ = tb_omt_audio_f32(o, punteros, Int32(n), Int32(canales), hz)
-            } else {
-                mandarPlanos(o, n, canales, hz) { c, i in f[c][i * paso] }
-            }
-        } else if let s = b.int16ChannelData {
-            if paso == canales {
-                _ = tb_omt_audio16(o, s[0], Int32(n), Int32(canales), hz)
-            } else {
-                mandarPlanos(o, n, canales, hz) { c, i in Float(s[c][i * paso]) / 32768 }
-            }
-        } else if let s = b.int32ChannelData {
-            mandarPlanos(o, n, canales, hz) { c, i in Float(s[c][i * paso]) / 2_147_483_648 }
-        }
-    }
-
-    /// Ordena el audio con cada canal completo, uno tras otro.
-    private func mandarPlanos(_ o: OpaquePointer, _ n: Int, _ canales: Int, _ hz: Int32, _ muestra: (Int, Int) -> Float) {
-        planos.removeAll(keepingCapacity: true)
-        for c in 0..<canales { for i in 0..<n { planos.append(muestra(c, i)) } }
-        planos.withUnsafeBufferPointer { p in
-            guard let base = p.baseAddress else { return }
-            let punteros: [UnsafePointer<Float>?] = (0..<canales).map { base + $0 * n }
-            _ = tb_omt_audio_f32(o, punteros, Int32(n), Int32(canales), hz)
-        }
-    }
+    override func sigueViva(_ emisor: EmisorRed) -> Bool { RedLocal.contesta(puerto: emisor.puerto) }
 }
 
 // MARK: - Anuncio en la red (Bonjour)

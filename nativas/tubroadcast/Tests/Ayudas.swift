@@ -104,3 +104,16 @@ func gestorDePrueba(reloj: Reloj = RelojSistema(), almacen: Almacen = AlmacenMem
     GestorLicencia(panel: PanelCliente(servidor: URL(string: "https://panel.prueba")!, sesion: PanelFalso.sesion()),
                    almacen: almacen, llavePublica: LlavePrueba.publicaBase64, reloj: reloj)
 }
+
+extension XCTestCase {
+    /// Espera (sin trabar el hilo principal) hasta que se cumpla.
+    @MainActor
+    func hasta(_ que: String, segundos: Double = 10, _ listo: @escaping () async -> Bool) async throws {
+        let fin = Date().addingTimeInterval(segundos)
+        while Date() < fin {
+            if await listo() { return }
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTFail("No pasó a tiempo: \(que)")
+    }
+}

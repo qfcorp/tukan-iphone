@@ -87,7 +87,7 @@ final class PruebasOmt: XCTestCase {
     }
 
     func testLaAppDeclaraElServicioOmt() {
-        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSBonjourServices") as? [String], ["_omt._tcp"])
+        XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "NSBonjourServices") as? [String], ["_omt._tcp", "_ndi._tcp"])
         XCTAssertNotNil(Bundle.main.object(forInfoDictionaryKey: "NSLocalNetworkUsageDescription"))
     }
 
@@ -324,19 +324,6 @@ final class PruebasOmt: XCTestCase {
         try await hasta("el segundo anuncio", segundos: 15) { buscador.nombres.contains("iPhone-2 (\(fuente))") }
         buscador.parar()
     }
-
-    // MARK: - Ayudas
-
-    /// Espera (sin trabar el hilo principal) hasta que se cumpla.
-    @MainActor
-    func hasta(_ que: String, segundos: Double = 10, _ listo: @escaping () async -> Bool) async throws {
-        let fin = Date().addingTimeInterval(segundos)
-        while Date() < fin {
-            if await listo() { return }
-            try await Task.sleep(nanoseconds: 50_000_000)
-        }
-        XCTFail("No pasó a tiempo: \(que)")
-    }
 }
 
 private final class Buscador: NSObject, NetServiceBrowserDelegate {
@@ -427,7 +414,7 @@ private extension Data {
 }
 
 /// Video de colores que cambian (BGRA) y un tono de audio, con hora real.
-private final class FuenteDePrueba: @unchecked Sendable {
+final class FuenteDePrueba: @unchecked Sendable {
     let ancho: Int, alto: Int
     private var n = 0
     private var fase = 0.0
