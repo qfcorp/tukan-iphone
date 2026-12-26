@@ -38,6 +38,11 @@ final class Motor: ObservableObject {
     private var bytesOmt: (total: Int64, cuando: TimeInterval) = (0, 0)
     /// Cada «empezar» o «parar» toma un número nuevo: si al terminar una espera ya no es el último, no sigue.
     private var turno = 0
+    /// Tamaño del video con marca de agua (nil = sin marca) y el último pedido en marcha.
+    private var marcaPedida: CGSize?
+    private var tareaMarca: Task<Void, Never>?
+    /// NDI ya se volvió a anunciar una vez en esta transmisión (ver volverAPrimerPlano).
+    private var ndiReanunciado = false
     /// El último «parar» en marcha: el siguiente «empezar» lo espera.
     private var cierre: Task<Void, Never>?
     private var vista: MTHKView?
@@ -75,12 +80,15 @@ final class Motor: ObservableObject {
         #endif
         Permisos.prepararAudio()
         if conCamara {
-            if let camara { await ajustarCaptura(camara, fps: ajustes.fps) }
+            if captura == .p1080, let camara, !camara.supportsSessionPreset(.hd1920x1080) {
+                await mixer.setSessionPreset(.hd1280x720)   // si no, la sesión no aceptaría esta cámara
+                captura = .p720
+            }
             do {
                 try await mixer.attachVideo(camara) { unidad in
                     unidad.isVideoMirrored = posicion == .front
                 }
-                try? await mixer.setFrameRate(Float64(ajustes.fps))
+                if let camara { await ajustarCaptura(camara, fps: ajustes.fps) }
             } catch {
                 camaraFallo = true
                 problemas.append(tx("cámara: %@", Permisos.detalle(error)))
@@ -99,6 +107,8 @@ final class Motor: ObservableObject {
         await mixer.startRunning()
         if let vista { await mixer.addOutput(vista) }
         camaraLista = conCamara && camara != nil && !camaraFallo
+        // Si mientras arrancaba se empezó a transmitir en otro tamaño, se ajusta ahora (antes la cámara no estaba lista).
+        if camaraLista, let camara, capturaPedida != captura { await ajustarCaptura(camara, fps: ajustes.fps) }
         #if !targetEnvironment(simulator)
         if camara == nil, aviso == nil { aviso = tx("Este equipo no tiene cámara disponible.") }
         #endif
@@ -106,14 +116,23 @@ final class Motor: ObservableObject {
 
     /// La cámara captura en 1080p solo si la transmisión sale en 1080p (HaishinKit captura en 720p si no se le dice nada,
     /// y entonces «1080p» era una ampliación). Si la cámara no da 1080p a esos cuadros por segundo, se queda en 720p.
-    /// - Returns: true si cambió el tamaño (al cambiar, iOS vuelve a los cuadros por segundo de fábrica).
-    @discardableResult
-    private func ajustarCaptura(_ camara: AVCaptureDevice, fps: Int) async -> Bool {
+    /// Se llama siempre después de conectar la cámara: se mira el formato que de verdad tiene, porque al pedir 50 o 60 cuadros
+    /// HaishinKit pone el formato a mano, la sesión queda en «inputPriority» y la cámara siguiente entraría con su tamaño de fábrica.
+    private func ajustarCaptura(_ camara: AVCaptureDevice, fps: Int) async {
         let nueva = Motor.capturaPosible(pedida: capturaPedida, admite1080: Motor.admite1080(camara, fps: fps))
-        guard nueva != captura else { return false }
         captura = nueva
-        await mixer.setSessionPreset(nueva == .p1080 ? .hd1920x1080 : .hd1280x720)
-        return true
+        let preset: AVCaptureSession.Preset = nueva == .p1080 ? .hd1920x1080 : .hd1280x720
+        await mixer.setSessionPreset(preset)   // no hace nada si HaishinKit cree que ya está
+        let d = CMVideoFormatDescriptionGetDimensions(camara.activeFormat.formatDescription)
+        if d.width != Int32(nueva.tamano.width) || d.height != Int32(nueva.tamano.height) {
+            await mixer.configuration { sesion in
+                if sesion.canSetSessionPreset(preset) { sesion.sessionPreset = preset }
+            }
+        }
+        // Siempre: pudo cambiar en Ajustes, o iOS volver a los cuadros de fábrica al cambiar el tamaño.
+        try? await mixer.setFrameRate(Float64(fps))
+        // Con marca de agua, lo anterior solo cambia el ritmo del mezclador: la cámara va aparte.
+        try? await mixer.configuration(video: 0) { try $0.setFrameRate(Float64(fps)) }
     }
 
     nonisolated static func capturaPosible(pedida: Resolucion, admite1080: Bool) -> Resolucion {
@@ -132,7 +151,7 @@ final class Motor: ObservableObject {
         capturaPedida = resolucion
         guard camaraLista, let camara = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: frontal ? .front : .back)
         else { return }
-        if await ajustarCaptura(camara, fps: fps) { try? await mixer.setFrameRate(Float64(fps)) }
+        await ajustarCaptura(camara, fps: fps)
     }
 
     func cambiarCamara(_ ajustes: Ajustes) {
@@ -186,7 +205,8 @@ final class Motor: ObservableObject {
                 limitesActuales = limites
                 await prepararCaptura(resolucion, fps: ajustes.fps)
                 await mixer.setVideoOrientation(orientacion)
-                await ponerMarcaDeAgua(limites.marcaDeAgua, tamano: tamano)
+                guard turno == mio else { return }   // se paró mientras tanto: no volver a poner la marca
+                await ponerMarcaDeAgua(limites.marcaDeAgua ? tamano : nil)
                 guard let s = try await StreamSessionBuilderFactory.shared.make(url).setMode(.publish).build() else {
                     aviso = tx("No se pudo preparar la conexión %@.", conexion.tipo)
                     return
@@ -245,7 +265,9 @@ final class Motor: ObservableObject {
             }
             await prepararCaptura(resolucion, fps: fps)
             await mixer.setVideoOrientation(orientacion)
-            await ponerMarcaDeAgua(limites.marcaDeAgua, tamano: tamano)
+            // Se paró mientras tanto: no volver a poner la marca.
+            guard turno == mio, salidaRed === salida else { await salida.cerrar(); return }
+            await ponerMarcaDeAgua(limites.marcaDeAgua ? tamano : nil)
             await mixer.addOutput(salida)
             guard turno == mio, salidaRed === salida else {
                 await mixer.removeOutput(salida)
@@ -253,6 +275,7 @@ final class Motor: ObservableObject {
                 return
             }
             if esNdi {
+                ndiReanunciado = false
                 ndi = VistaNdi(fuente: salida.fuente)   // NDI se anuncia solo
             } else {
                 let anuncio = AnuncioOmt(equipo: UIDevice.current.name, fuente: salida.fuente)
@@ -311,8 +334,15 @@ final class Motor: ObservableObject {
     func volverAPrimerPlano(trasSegundoPlano: Bool) {
         guard let salida = salidaRed, enVivo else { return }
         let anuncio = anuncioOmt
-        guard anuncio != nil || trasSegundoPlano else { return }   // NDI: solo si la app estuvo guardada
+        let soloInactiva = anuncio == nil && !trasSegundoPlano
         Task {
+            if soloInactiva {
+                // La ventana del permiso «Red local» solo deja la app inactiva, y lo que NDI anunció antes de aceptarlo se perdió:
+                // si nadie lo recibe se abre otra vez, una sola vez por transmisión (el Centro de control también pasa por aquí).
+                guard !ndiReanunciado, await salida.estado().receptores == 0,
+                      salidaRed === salida, !ndiReanunciado else { return }
+                ndiReanunciado = true
+            }
             let antes = omt?.puerto
             let puerto = await salida.revisarPuerto()
             guard salidaRed === salida, anuncioOmt === anuncio else { return }
@@ -348,13 +378,31 @@ final class Motor: ObservableObject {
         tareas.forEach { $0.cancel() }
         tareas.removeAll()
         cambioDeEstado(.closed)
-        if limitesActuales.marcaDeAgua { await ponerMarcaDeAgua(false, tamano: .zero) }
+        if marcaPedida != nil { await ponerMarcaDeAgua(nil) }
         limitesActuales = .sinLimites
     }
 
     /// Marca de agua «TuBroadcast» quemada en el video que sale (versión gratis).
     /// Para dibujarla, el mezclador pasa a modo «offscreen» (compone cámara + texto); con plan queda en «passthrough».
-    private func ponerMarcaDeAgua(_ activa: Bool, tamano: CGSize) async {
+    /// Los pedidos van en fila y cada uno aplica lo último que se pidió: poner y quitar casi a la vez no se cruzan.
+    /// - Parameter tamano: tamaño del video que sale; nil = quitarla.
+    private func ponerMarcaDeAgua(_ tamano: CGSize?) async {
+        marcaPedida = tamano
+        let anterior = tareaMarca
+        let tarea = Task {
+            await anterior?.value
+            await aplicarMarcaDeAgua()
+        }
+        tareaMarca = tarea
+        await tarea.value
+    }
+
+    /// true si el mezclador está dibujando la marca (para las pruebas).
+    func marcaPuesta() async -> Bool { await mixer.videoMixerSettings.mode == .offscreen }
+
+    private func aplicarMarcaDeAgua() async {
+        let activa = marcaPedida != nil
+        let tamano = marcaPedida ?? .zero
         var mezcla = await mixer.videoMixerSettings
         mezcla.mode = activa ? .offscreen : .passthrough
         await mixer.setVideoMixerSettings(mezcla)

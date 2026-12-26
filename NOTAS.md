@@ -227,11 +227,13 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
   - `NDI/tbndi.cpp` = puente C (sin cabeceras del SDK en `tbndi.h`). `Sources/SalidaRed.swift` = lo común de OMT y NDI (cola única, un cuadro en camino,
     NV12 BT.709, audio); `SalidaOmt.swift` y `SalidaNdi.swift` solo traen su emisor (`EmisorRed`) y sus reglas.
   - NDI se anuncia solo por mDNS: `_ndi._tcp` en `NSBonjourServices`. Sin receptores no se convierte ni se manda nada.
-    Si la app estuvo en segundo plano, al volver se cierra y se abre la fuente de nuevo.
+    Si la app estuvo en segundo plano, al volver se cierra y se abre la fuente de nuevo. También una vez al volver de «inactiva» si nadie la recibe
+    (la ventana del permiso Red local).
   - Pruebas: `Tests/PruebasNdi.swift` (emisor falso), `prueba_ndi/prueba_ndi_mac.cpp` (el mismo puente con el NDI de verdad y un receptor en la Mac) y el
     paso «Compilar para iPhone de verdad con NDI» (Release, sin firmar; también cubre OMT). **Falta probar en un iPhone real con vMix.**
   - **1080p de verdad**: HaishinKit captura en 720p si no se le dice otra cosa, así que «1080p» era una ampliación. Ahora `Motor.prepararCaptura` pone la
     cámara en 1080p solo cuando lo que sale es 1080p y la cámara lo da a esos cuadros por segundo; si no, sigue en 720p.
+    El tamaño se comprueba contra el formato real de la cámara (a 50-60 cuadros la sesión queda en «inputPriority») y los cuadros se ponen siempre.
 - 26 dic 2026: **TuBroadcast iPhone 1.0.4: salida OMT** (Open Media Transport, red local, para vMix y OBS; en iPhone hace el papel del NDI de Android).
   - Conexión `omt://Camara1?calidad=baja|media|alta` (sin parámetro = baja; reglas en `ReglasOmt`). Peso aproximado: 720p30 22/34/68 Mbps,
     1080p30 43/100/130 Mbps. Botón «Agregar OMT (vMix en la misma red)» en Ajustes y selector de calidad en el editor.

@@ -143,9 +143,9 @@
 "Retorno (escuchar al productor y ver lo que está al aire)" = "Retorno (escuchar al productor y ver lo que está al aire)";
 "Dirección SRT del retorno (srt://)" = "Dirección SRT del retorno (srt://)";
 "Ver la imagen al aire" = "Ver la imagen al aire";
-"En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno." = "En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.";
+"En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://203.0.113.10:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno." = "En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://203.0.113.10:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.";
 "El retorno viene con el plan Completo o el Pase de 24 horas." = "El retorno viene con el plan Completo o el Pase de 24 horas.";
-"Escriba la dirección SRT del retorno (ejemplo: srt://149.56.111.193:7020)." = "Escriba la dirección SRT del retorno (ejemplo: srt://149.56.111.193:7020).";
+"Escriba la dirección SRT del retorno (ejemplo: srt://203.0.113.10:7020)." = "Escriba la dirección SRT del retorno (ejemplo: srt://203.0.113.10:7020).";
 "El retorno debe empezar con srt://" = "El retorno debe empezar con srt://";
 "No se pudo preparar el retorno." = "No se pudo preparar el retorno.";
 "No se pudo conectar el retorno: %@" = "No se pudo conectar el retorno: %@";
@@ -161,10 +161,10 @@
 "Calidad OMT" = "Calidad OMT";
 "PREVIO" = "PREVIO";
 "Agregar OMT (vMix en la misma red)" = "Agregar OMT (vMix en la misma red)";
-"OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → OMT." = "OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → OMT.";
+"OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → NDI / OMT / Desktop Capture." = "OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → NDI / OMT / Desktop Capture.";
 "Peso aproximado a 30 cuadros: %ld Mbps en 720p y %ld Mbps en 1080p. Use Wi-Fi de 5 GHz, cerca del router." = "Peso aproximado a 30 cuadros: %ld Mbps en 720p y %ld Mbps en 1080p. Use Wi-Fi de 5 GHz, cerca del router.";
 "Este control no cambia el OMT: su calidad se elige al editar la conexión." = "Este control no cambia el OMT: su calidad se elige al editar la conexión.";
-"OMT «%@»: búscalo en vMix: Add Input → OMT (misma red Wi-Fi)" = "OMT «%@»: búscalo en vMix: Add Input → OMT (misma red Wi-Fi)";
+"OMT «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)" = "OMT «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)";
 "OMT «%@»: 1 receptor" = "OMT «%@»: 1 receptor";
 "OMT «%@»: %ld receptores" = "OMT «%@»: %ld receptores";
 "Si no aparece, use la dirección directa: %@" = "Si no aparece, use la dirección directa: %@";
@@ -175,9 +175,9 @@
 "Esta versión no trae NDI®." = "Esta versión no trae NDI®.";
 "Agregar NDI® (vMix, OBS o TriCaster en la misma red)" = "Agregar NDI® (vMix, OBS o TriCaster en la misma red)";
 "NDI® sale siempre en 720p y este control no lo cambia." = "NDI® sale siempre en 720p y este control no lo cambia.";
-"NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router." = "NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router.";
+"NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / OMT / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router." = "NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / OMT / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router.";
 "Licencias de terceros de NDI®" = "Licencias de terceros de NDI®";
-"NDI® «%@»: búscalo en vMix: Add Input → NDI / Desktop Capture (misma red Wi-Fi)" = "NDI® «%@»: búscalo en vMix: Add Input → NDI / Desktop Capture (misma red Wi-Fi)";
+"NDI® «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)" = "NDI® «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)";
 "Si no aparece, permita «Red local» en Ajustes del iPhone → TuBroadcast." = "Si no aparece, permita «Red local» en Ajustes del iPhone → TuBroadcast.";
 "NDI® «%@»: 1 receptor" = "NDI® «%@»: 1 receptor";
 "NDI® «%@»: %ld receptores" = "NDI® «%@»: %ld receptores";

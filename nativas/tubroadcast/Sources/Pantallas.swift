@@ -349,7 +349,7 @@ struct SeccionRetorno: View {
             if !ajustes.retornoUrl.isEmpty, let p = ReglasRetorno.problema(ajustes.retornoUrl) {
                 Text(p).foregroundColor(.orange).font(.footnote)
             }
-            Text("En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://149.56.111.193:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.")
+            Text("En vMix: Ajustes → Outputs → SRT (Caller) a su servidor. Aquí ponga la dirección de salida, por ejemplo srt://203.0.113.10:7020?latency=800. Luego toque el botón de audífonos en la cámara. Use audífonos para que su micrófono no capte el retorno.")
                 .font(.footnote).foregroundColor(.secondary)
             if !ReglasRetorno.permitido(gestor.estado) {
                 Text("El retorno viene con el plan Completo o el Pase de 24 horas.")
@@ -382,7 +382,7 @@ struct PanelNdi: View {
             LuzTally(alAire: ndi.alAire, enPrevio: ndi.enPrevio)
             Group {
                 if ndi.receptores == 0 {
-                    Text(tx("NDI® «%@»: búscalo en vMix: Add Input → NDI / Desktop Capture (misma red Wi-Fi)", ndi.fuente))
+                    Text(tx("NDI® «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)", ndi.fuente))
                     Text("Si no aparece, permita «Red local» en Ajustes del iPhone → TuBroadcast.").font(.caption)
                 } else {
                     Text(ndi.receptores == 1 ? tx("NDI® «%@»: 1 receptor", ndi.fuente) : tx("NDI® «%@»: %ld receptores", ndi.fuente, ndi.receptores))
@@ -422,7 +422,7 @@ struct SeccionNdi: View {
         if !FabricaNdi.real.disponible() {
             Text(ReglasNdi.avisoSinNdi).foregroundColor(.orange).font(.footnote)
         }
-        Text("NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router.")
+        Text("NDI® manda el video a vMix, OBS o TriCaster por la misma red Wi-Fi, casi sin retraso y hasta 720p. Después de ndi:// va el nombre con el que aparece, por ejemplo ndi://Camara1; si usa varios iPhone, ponga uno distinto a cada uno. En vMix: Add Input → NDI / OMT / Desktop Capture. Pesa mucho: use Wi-Fi de 5 GHz, cerca del router.")
             .font(.caption).foregroundColor(.secondary)
         AvisoNdi()
         if let licencias {
@@ -443,7 +443,7 @@ struct PanelOmt: View {
             LuzTally(alAire: omt.alAire, enPrevio: omt.enPrevio)
             Group {
                 if omt.receptores == 0 {
-                    Text(tx("OMT «%@»: búscalo en vMix: Add Input → OMT (misma red Wi-Fi)", omt.fuente))
+                    Text(tx("OMT «%@»: búscalo en vMix: Add Input → NDI / OMT / Desktop Capture (misma red Wi-Fi)", omt.fuente))
                 } else {
                     Text(omt.receptores == 1 ? tx("OMT «%@»: 1 receptor", omt.fuente) : tx("OMT «%@»: %ld receptores", omt.fuente, omt.receptores))
                 }
@@ -469,7 +469,7 @@ struct SeccionOmt: View {
     }
 
     var body: some View {
-        Text("OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → OMT.")
+        Text("OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → NDI / OMT / Desktop Capture.")
             .font(.caption).foregroundColor(.secondary)
         Picker("Calidad OMT", selection: calidad) {
             ForEach(CalidadOmt.allCases) { Text($0.titulo).tag($0) }

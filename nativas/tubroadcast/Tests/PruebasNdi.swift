@@ -248,7 +248,7 @@ final class PruebasNdi: XCTestCase {
         f.hechos[0].estadoFalso = EstadoSalida(receptores: 2, enPrevio: true)
         motor.tic()
         try await hasta("receptores y previo") { motor.ndi == VistaNdi(fuente: "Cancha Sur", receptores: 2, enPrevio: true) }
-        // Volver del Centro de control no la toca; si la app estuvo guardada, se abre y se anuncia de nuevo.
+        // Con receptores, pasar por inactiva (Centro de control) no la toca; si la app estuvo guardada, se abre de nuevo.
         motor.volverAPrimerPlano(trasSegundoPlano: false)
         try await Task.sleep(nanoseconds: 300_000_000)
         XCTAssertEqual(f.hechos.count, 1)
@@ -259,6 +259,57 @@ final class PruebasNdi: XCTestCase {
         motor.detener()
         try await hasta("que pare") { !motor.enVivo && motor.ndi == nil }
         XCTAssertTrue(f.hechos.allSatisfy { $0.cerrado && !$0.usadoDespuesDeCerrar })
+    }
+
+    /// Aceptar el permiso «Red local» solo deja la app inactiva: NDI se anuncia otra vez, una sola vez y solo si nadie lo recibe.
+    @MainActor
+    func testSeReanunciaTrasElPermisoDeRedLocal() async throws {
+        let f = FabricaFalsa()
+        let (motor, ajustes) = motorNdi(f)
+        motor.transmitir(ajustes, limites: .sinLimites)
+        try await hasta("en vivo") { motor.enVivo }
+        motor.volverAPrimerPlano(trasSegundoPlano: false)
+        motor.volverAPrimerPlano(trasSegundoPlano: false)
+        try await hasta("que se abra de nuevo") { f.hechos.count == 2 }
+        motor.volverAPrimerPlano(trasSegundoPlano: false)
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertEqual(f.hechos.count, 2, "Una sola vez por transmisión")
+        XCTAssertTrue(f.hechos[0].cerrado)
+        XCTAssertTrue(motor.enVivo)
+        motor.detener()
+        try await hasta("que pare") { !motor.enVivo }
+        // En la transmisión siguiente se puede otra vez.
+        motor.transmitir(ajustes, limites: .sinLimites)
+        try await hasta("en vivo otra vez") { motor.enVivo }
+        motor.volverAPrimerPlano(trasSegundoPlano: false)
+        try await hasta("que se abra de nuevo") { f.hechos.count == 4 }
+        motor.detener()
+        try await hasta("que pare") { !motor.enVivo && f.hechos.allSatisfy(\.cerrado) }
+    }
+
+    /// Parar en cualquier momento mientras conecta no deja la marca de agua puesta; y si se empieza de nuevo gratis, sí queda.
+    @MainActor
+    func testPararMientrasConectaQuitaLaMarca() async throws {
+        let f = FabricaFalsa()
+        let (motor, ajustes) = motorNdi(f)
+        for paso in 0..<40 {
+            motor.transmitir(ajustes, limites: .gratis)
+            if paso < 20 { for _ in 0..<paso { await Task.yield() } }
+            else { try await Task.sleep(nanoseconds: UInt64(paso - 19) * 500_000) }
+            motor.detener()
+            try await hasta("que pare") { !motor.enVivo && !motor.conectando && f.hechos.allSatisfy(\.cerrado) }
+            try await Task.sleep(nanoseconds: 30_000_000)
+            let puesta = await motor.marcaPuesta()
+            XCTAssertFalse(puesta, "paso \(paso)")
+        }
+        motor.transmitir(ajustes, limites: .gratis)
+        motor.detener()
+        motor.transmitir(ajustes, limites: .gratis)
+        try await hasta("en vivo") { motor.enVivo }
+        let puesta = await motor.marcaPuesta()
+        XCTAssertTrue(puesta)
+        motor.detener()
+        try await hasta("que pare") { !motor.enVivo }
     }
 
     /// Versión gratis: 720p, marca de agua (sale video aunque no haya cámara) y corte a los 5 minutos.
