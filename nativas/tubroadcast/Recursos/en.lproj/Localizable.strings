@@ -182,3 +182,8 @@
 "NDI® «%@»: 1 receptor" = "NDI® «%@»: 1 receiver";
 "NDI® «%@»: %ld receptores" = "NDI® «%@»: %ld receivers";
 "No se pudo abrir la salida NDI® «%@». Pruebe con otro nombre." = "The NDI® output «%@» could not be opened. Try another name.";
+
+/* Red local (1.0.5) */
+"Conecte el iPhone al Wi-Fi de la PC (o la PC al punto de acceso del iPhone)." = "Connect the iPhone to the PC's Wi-Fi (or the PC to the iPhone's Personal Hotspot).";
+"La PC está en otra red y la señal saldría por los datos móviles. Ponga la PC en la misma red del Wi-Fi o apague los datos móviles." = "The PC is on another network and the signal would go out over mobile data. Put the PC on the same Wi-Fi network or turn off mobile data.";
+"El Wi-Fi no tiene internet, pero la imagen va por ahí. Si el iPhone pregunta si quiere usar los datos móviles, elija seguir con el Wi-Fi." = "This Wi-Fi has no internet, but the video goes through it. If the iPhone asks whether to use mobile data, choose to stay on Wi-Fi.";

@@ -26,6 +26,15 @@ struct TuBroadcastApp: App {
         _tienda = StateObject(wrappedValue: Tienda(gestor: g))
     }
 
+    /// Lo que depende de la App Store al abrir: va aparte, y las compras pendientes no esperan a los planes.
+    @MainActor @discardableResult
+    static func enSegundoPlano(cargar: @escaping @MainActor () async -> Void,
+                               revisar: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        let planes = Task { await cargar() }
+        let pendientes = Task { await revisar() }
+        return Task { await planes.value; await pendientes.value }
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -61,9 +70,11 @@ struct TuBroadcastApp: App {
                         gestor.estadisticas = { m.estadisticas }
                         gestor.empezarLatidos()
                         tienda.escucharTransacciones()
-                        await tienda.cargarProductos(avisar: false)
+                        // La App Store no se espera: en un Wi-Fi sin internet puede tardar y la cámara tiene que abrir igual.
+                        let t = tienda
+                        TuBroadcastApp.enSegundoPlano(cargar: { await t.cargarProductos(avisar: false) },
+                                                      revisar: { await t.revisarPendientes() })
                         iniciado = true
-                        await tienda.revisarPendientes()
                     }
                 }
             }

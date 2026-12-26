@@ -25,7 +25,7 @@ cat > "$SALIDA/datos.env" <<'J'
 PRODUCTO=TuBroadcast
 BUNDLE_ID=com.tukansoftware.tubroadcast
 URL_APP='(app nativa: camara + RTMP/SRT)'
-VERSION=1.0.4
+VERSION=1.0.5
 COMPILACION=1
 J
 # --- NDI (solo para el iPhone de verdad: la libreria del SDK no trae arm64 de simulador) ---
