@@ -15,6 +15,13 @@ targets:
       - Sources
       - Assets.xcassets
       - Recursos
+      # Emisor OMT en C++ (el mismo de Android). -O3 también en Debug: sin optimizar no alcanza a comprimir en vivo.
+      # LICENSE.txt de libvmx (MIT) viaja dentro de la app: la licencia lo pide.
+      - path: OMT
+        excludes: [vmx]
+        compilerFlags: "-std=c++17 -fdeclspec"
+      - path: OMT/vmx
+        compilerFlags: "-std=c++17 -fdeclspec -O3 -w"
     dependencies:
       - package: HaishinKit
         product: HaishinKit
@@ -40,6 +47,7 @@ targets:
         NSMicrophoneUsageDescription: Para transmitir en vivo el audio del micrófono.
         NSPhotoLibraryAddUsageDescription: Para guardar las grabaciones en la Galería.
         NSLocalNetworkUsageDescription: Para enviar el video a vMix u OBS en la misma red.
+        NSBonjourServices: ["_omt._tcp"]
         UIBackgroundModes: [audio]
         CFBundleURLTypes:
           - CFBundleURLName: com.tukansoftware.tubroadcast
@@ -57,11 +65,13 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tukansoftware.tubroadcast
         PRODUCT_NAME: TuBroadcast
-        MARKETING_VERSION: "1.0.3"
+        MARKETING_VERSION: "1.0.4"
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/TuBroadcast-Bridging-Header.h
+        CLANG_CXX_LANGUAGE_STANDARD: c++17
         GENERATE_INFOPLIST_FILE: "NO"
         CODE_SIGN_STYLE: Automatic
   # Pruebas (XCTest + StoreKitTest): licencia firmada, panel falso, compras con el archivo .storekit y límites gratis.

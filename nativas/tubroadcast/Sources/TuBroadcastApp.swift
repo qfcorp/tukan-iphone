@@ -1,4 +1,4 @@
-// TuBroadcast para iPhone (familia Tukan) - transmite en vivo por RTMP/RTMPS y SRT desde el celular.
+// TuBroadcast para iPhone (familia Tukan) - transmite en vivo por RTMP/RTMPS y SRT (y OMT en la misma red) desde el celular.
 // El video va directo del celular al destino del cliente (YouTube, Facebook, vMix...). No pasa por servidores de Tukan.
 import HaishinKit
 import RTMPHaishinKit
@@ -13,6 +13,8 @@ struct TuBroadcastApp: App {
     @StateObject private var gestor: GestorLicencia
     @StateObject private var tienda: Tienda
     @State private var iniciado = false
+    /// true si la app llegó a segundo plano (y no solo se tapó con un aviso o el centro de control).
+    @State private var estuvoEnSegundoPlano = false
     @Environment(\.scenePhase) private var fase
 
     /// true cuando la app solo hospeda las pruebas (XCTest): no arranca latidos, compras ni cámara.
@@ -67,7 +69,10 @@ struct TuBroadcastApp: App {
             }
             .preferredColorScheme(.dark)
             .onChange(of: fase) { nueva in
+                if nueva == .background { estuvoEnSegundoPlano = true }
                 if nueva == .active && !TuBroadcastApp.enPruebas {
+                    motor.volverAPrimerPlano(trasSegundoPlano: estuvoEnSegundoPlano)
+                    estuvoEnSegundoPlano = false
                     gestor.recalcular()
                     Task { await gestor.latido() }
                 }

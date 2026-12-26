@@ -1,6 +1,6 @@
 // Límites de la versión GRATIS (decisión de Dimitry, 23 nov 2026):
 //   máximo 720p, marca de agua «TuBroadcast» en el video que sale (y en la vista) y corte a los 5 minutos.
-// Con plan: Básico = RTMP/RTMPS sin límites; Completo = RTMP + SRT sin límites; Pase 24 h = todo.
+// Con plan: Básico = RTMP/RTMPS sin límites; Completo = RTMP + SRT + OMT sin límites; Pase 24 h = todo.
 // Si el plan no incluye el protocolo de la conexión (por ejemplo Básico + SRT), esa conexión va con los límites gratis.
 import CoreGraphics
 import Foundation
@@ -39,8 +39,13 @@ struct Limites: Equatable {
     /// Límites para una conexión según la licencia.
     static func para(tipoConexion: String, estado: EstadoLicencia) -> Limites {
         guard let l = estado.licencia else { return .gratis }
-        let modulo = tipoConexion.uppercased() == "SRT" ? Modulo.srt : Modulo.rtmp
-        return l.tiene(modulo) ? .sinLimites : .gratis
+        let incluido: Bool
+        switch tipoConexion.uppercased() {
+        case "SRT": incluido = l.tiene(Modulo.srt)
+        case "OMT": incluido = l.tiene(Modulo.omt) || l.tiene(Modulo.ndi)
+        default: incluido = l.tiene(Modulo.rtmp)
+        }
+        return incluido ? .sinLimites : .gratis
     }
 
     /// Resolución que de verdad sale (la versión gratis baja 1080p a 720p).

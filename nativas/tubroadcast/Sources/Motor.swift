@@ -5,6 +5,7 @@ import UIKit
 import VideoToolbox
 
 /// Camara + microfono -> codificador -> destino (RTMP/RTMPS/SRT), con HaishinKit.
+/// OMT (misma red) no usa sesión de HaishinKit: va por SalidaOmt, pero comparte estado, límites y marca de agua.
 @MainActor
 final class Motor: ObservableObject {
     @Published private(set) var estado: StreamSessionReadyState = .closed
@@ -26,6 +27,15 @@ final class Motor: ObservableObject {
 
     private var mixer = MediaMixer()
     private var sesion: (any StreamSession)?
+    /// Transmisión OMT en curso: receptores, tally y dirección (nil si no se transmite por OMT).
+    @Published private(set) var omt: VistaOmt?
+    private var salidaOmt: SalidaOmt?
+    private var anuncioOmt: AnuncioOmt?
+    private var bytesOmt: (total: Int64, cuando: TimeInterval) = (0, 0)
+    /// Cada «empezar» o «parar» toma un número nuevo: si al terminar una espera ya no es el último, no sigue.
+    private var turno = 0
+    /// El último «parar» en marcha: el siguiente «empezar» lo espera.
+    private var cierre: Task<Void, Never>?
     private var vista: MTHKView?
     private var tareas: [Task<Void, Never>] = []
     private var temporizador: Timer?
@@ -120,9 +130,17 @@ final class Motor: ObservableObject {
         let orientacion = Motor.orientacionActual()
         let vertical = orientacion == .portrait || orientacion == .portraitUpsideDown
         let tamano = limites.tamanoVideo(pedida: ajustes.resolucion, vertical: vertical)
-        limitesActuales = limites
+        turno += 1
+        let mio = turno
+        if conexion.tipo == "OMT" {
+            transmitirOmt(conexion, turno: mio, tamano: tamano, orientacion: orientacion, fps: ajustes.fps, limites: limites)
+            return
+        }
         Task {
             do {
+                await cierre?.value
+                guard turno == mio else { return }
+                limitesActuales = limites
                 await mixer.setVideoOrientation(orientacion)
                 await ponerMarcaDeAgua(limites.marcaDeAgua, tamano: tamano)
                 guard let s = try await StreamSessionBuilderFactory.shared.make(url).setMode(.publish).build() else {
@@ -155,13 +173,103 @@ final class Motor: ObservableObject {
         }
     }
 
+    /// OMT: abre el puerto, se anuncia en la red y entrega los cuadros del mezclador al emisor.
+    /// Queda «en vivo» apenas abre: los receptores (vMix, OBS) entran y salen cuando quieren.
+    private func transmitirOmt(_ conexion: Conexion, turno mio: Int, tamano: CGSize, orientacion: AVCaptureVideoOrientation,
+                               fps: Int, limites: Limites) {
+        Task {
+            await cierre?.value
+            await cerrarOmt()   // por si se tocó «empezar» dos veces
+            guard turno == mio else { return }
+            limitesActuales = limites
+            cambioDeEstado(.connecting)
+            let salida = SalidaOmt(fuente: ReglasOmt.fuente(url: conexion.url, nombreConexion: conexion.nombre),
+                                   calidad: ReglasOmt.calidad(url: conexion.url), tamano: tamano, fps: fps)
+            salidaOmt = salida
+            let puerto = await salida.abrir()
+            guard turno == mio, salidaOmt === salida else { await salida.cerrar(); return }
+            guard let puerto else {
+                aviso = tx("No se pudo abrir la salida OMT: no hay un puerto libre (6400 a 6600).")
+                await detenerSesion()
+                return
+            }
+            await mixer.setVideoOrientation(orientacion)
+            await ponerMarcaDeAgua(limites.marcaDeAgua, tamano: tamano)
+            await mixer.addOutput(salida)
+            guard turno == mio, salidaOmt === salida else {
+                await mixer.removeOutput(salida)
+                await salida.cerrar()
+                return
+            }
+            let anuncio = AnuncioOmt(equipo: UIDevice.current.name, fuente: salida.fuente)
+            anuncio.publicar(puerto: puerto)
+            anuncioOmt = anuncio
+            bytesOmt = (0, ProcessInfo.processInfo.systemUptime)
+            omt = VistaOmt(fuente: salida.fuente, puerto: puerto, ip: RedLocal.ip())
+            cambioDeEstado(.open)
+        }
+    }
+
+    /// Quita el anuncio, corta a los receptores y suelta el puerto.
+    private func cerrarOmt() async {
+        anuncioOmt?.quitar()
+        anuncioOmt = nil
+        omt = nil
+        guard let salida = salidaOmt else { return }
+        salidaOmt = nil
+        await mixer.removeOutput(salida)
+        await salida.cerrar()
+    }
+
+    /// Cada segundo: receptores, tally (al aire / previo), velocidad y anuncio.
+    private func revisarOmt() async {
+        guard let salida = salidaOmt, omt != nil else { return }
+        let e = await salida.estado()
+        guard salidaOmt === salida, var vista = omt else { return }
+        anuncioOmt?.revisar()
+        vista.receptores = e.receptores
+        vista.alAire = e.alAire
+        vista.enPrevio = e.enPrevio
+        vista.ip = RedLocal.ip()
+        vista.problema = anuncioOmt?.problema
+        if vista != omt { omt = vista }
+        let ahora = ProcessInfo.processInfo.systemUptime
+        if ahora - bytesOmt.cuando >= 0.5 {
+            kbps = Int(Double(max(0, e.bytes - bytesOmt.total)) * 8 / 1000 / (ahora - bytesOmt.cuando))
+            bytesOmt = (e.bytes, ahora)
+        }
+    }
+
+    /// Al volver a la app: si iOS le quitó el puerto mientras estaba guardada, se abre otra vez y se anuncia de nuevo.
+    func volverAPrimerPlano(trasSegundoPlano: Bool) {
+        guard let salida = salidaOmt, let anuncio = anuncioOmt, enVivo else { return }
+        Task {
+            let antes = omt?.puerto
+            let puerto = await salida.revisarPuerto()
+            guard salidaOmt === salida, anuncioOmt === anuncio else { return }
+            guard let puerto else {
+                aviso = tx("No se pudo abrir la salida OMT: no hay un puerto libre (6400 a 6600).")
+                detener()
+                return
+            }
+            omt?.puerto = puerto
+            if trasSegundoPlano || !anuncio.publicado || puerto != antes { anuncio.publicar(puerto: puerto) }
+        }
+    }
+
     func detener() {
-        Task { await detenerSesion() }
+        turno += 1
+        let anterior = cierre
+        cierre = Task {
+            await anterior?.value
+            await detenerSesion()
+        }
     }
 
     private func detenerSesion() async {
         cerrando = true
         defer { cerrando = false }
+        await cerrarOmt()
         if let s = sesion {
             await mixer.removeOutput(s.stream)
             try? await s.close()
@@ -248,6 +356,7 @@ final class Motor: ObservableObject {
             restanteGratis = limiteTiempo.restante(ahora)
             if limiteTiempo.debeCortar(ahora) { cortarPorLimiteGratis() }
         }
+        if omt != nil { Task { await revisarOmt() } }
     }
 
     /// La versión gratis transmite hasta 5 minutos: se corta sola con un aviso claro.

@@ -1,6 +1,6 @@
 /* TuBroadcast - texts in English. The key is the Spanish text. */
 "Ponga un nombre a la conexión." = "Enter a name for the connection.";
-"La dirección debe empezar con rtmp://, rtmps:// o srt://" = "The address must start with rtmp://, rtmps:// or srt://";
+"La dirección debe empezar con rtmp://, rtmps://, srt:// u omt://" = "The address must start with rtmp://, rtmps://, srt:// or omt://";
 "La dirección no tiene servidor (ejemplo: srt://192.168.1.10:9000)." = "The address has no server (example: srt://192.168.1.10:9000).";
 "En SRT falta el puerto (ejemplo: srt://servidor:9000)." = "SRT needs a port (example: srt://server:9000).";
 "Conexión %ld" = "Connection %ld";
@@ -68,7 +68,7 @@
 "El video va directo de este celular a su destino (YouTube, Facebook, vMix, OBS...). No pasa por servidores de Tukán." = "The video goes straight from this phone to its destination (YouTube, Facebook, vMix, OBS...). It does not go through Tukán servers.";
 "También puede cargar la configuración con un enlace tubroadcast://set/v1?... o larix://set/v1?..." = "You can also load the settings with a link tubroadcast://set/v1?... or larix://set/v1?...";
 "Nombre" = "Name";
-"Dirección (rtmp://, rtmps:// o srt://)" = "Address (rtmp://, rtmps:// or srt://)";
+"Dirección (rtmp://, rtmps://, srt:// u omt://)" = "Address (rtmp://, rtmps://, srt:// or omt://)";
 "Clave de transmisión (stream key)" = "Stream key";
 "Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123" = "SRT example: srt://server:9000?streamid=camera1&latency=200&passphrase=password123";
 "Conexión" = "Connection";
@@ -111,7 +111,7 @@
 "falta el permiso en Ajustes del iPhone" = "permission is missing in iPhone Settings";
 "otra app está usando la cámara o el micrófono; ciérrala e intenta de nuevo" = "another app is using the camera or the microphone; close it and try again";
 "RTMP y RTMPS sin límites: YouTube, Facebook, Kick, Twitch o tu servidor. Hasta 1080p y sin marca de agua." = "Unlimited RTMP and RTMPS: YouTube, Facebook, Kick, Twitch or your own server. Up to 1080p and no watermark.";
-"RTMP, RTMPS y SRT sin límites (vMix, OBS y cualquier receptor SRT). Hasta 1080p y sin marca de agua." = "Unlimited RTMP, RTMPS and SRT (vMix, OBS and any SRT receiver). Up to 1080p and no watermark.";
+"RTMP, RTMPS, SRT y OMT sin límites (vMix, OBS y cualquier receptor SRT u OMT). Hasta 1080p y sin marca de agua." = "Unlimited RTMP, RTMPS, SRT and OMT (vMix, OBS and any SRT or OMT receiver). Up to 1080p and no watermark.";
 "Todo sin límites durante 24 horas. Un solo pago, no se renueva." = "Everything unlimited for 24 hours. One payment, it does not renew.";
 "al mes" = "per month";
 "al año" = "per year";
@@ -153,3 +153,20 @@
 "Conectando el retorno..." = "Connecting the return feed...";
 "Retorno: solo audio" = "Return feed: audio only";
 "Retorno cortado, reintentando..." = "Return feed lost, retrying...";
+
+/* OMT (1.0.4) */
+"Baja (recomendada)" = "Low (recommended)";
+"Media" = "Medium";
+"Alta" = "High";
+"Calidad OMT" = "OMT quality";
+"PREVIO" = "PREVIEW";
+"Agregar OMT (vMix en la misma red)" = "Add OMT (vMix on the same network)";
+"OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → OMT." = "OMT sends the video to vMix or OBS over the same Wi-Fi network, with almost no delay. After omt:// goes the name it will appear with, for example omt://Camara1. In vMix: Add Input → OMT.";
+"Peso aproximado a 30 cuadros: %ld Mbps en 720p y %ld Mbps en 1080p. Use Wi-Fi de 5 GHz, cerca del router." = "Approximate load at 30 frames: %ld Mbps in 720p and %ld Mbps in 1080p. Use 5 GHz Wi-Fi, close to the router.";
+"Este control no cambia el OMT: su calidad se elige al editar la conexión." = "This control does not change OMT: its quality is chosen when editing the connection.";
+"OMT «%@»: búscalo en vMix: Add Input → OMT (misma red Wi-Fi)" = "OMT «%@»: find it in vMix: Add Input → OMT (same Wi-Fi network)";
+"OMT «%@»: 1 receptor" = "OMT «%@»: 1 receiver";
+"OMT «%@»: %ld receptores" = "OMT «%@»: %ld receivers";
+"Si no aparece, use la dirección directa: %@" = "If it does not appear, use the direct address: %@";
+"No se pudo anunciar en la red (%ld). Permita «Red local» en Ajustes del iPhone → TuBroadcast, o use la dirección directa." = "Could not be announced on the network (%ld). Allow \"Local Network\" in iPhone Settings → TuBroadcast, or use the direct address.";
+"No se pudo abrir la salida OMT: no hay un puerto libre (6400 a 6600)." = "The OMT output could not be opened: no free port (6400 to 6600).";

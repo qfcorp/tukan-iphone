@@ -69,6 +69,7 @@ struct PantallaCamara: View {
                     Label(retorno.textoEstado, systemImage: "headphones").font(.footnote.bold()).padding(6)
                         .background((retorno.estado == .conectado ? Color.green : Color.orange).opacity(0.75)).cornerRadius(6)
                 }
+                if let o = motor.omt { PanelOmt(omt: o) }
                 if limitesVista.esGratis && !motor.enVivo {
                     if tienda.hayPlanes {
                         Button { verPlanes = true } label: {
@@ -276,6 +277,10 @@ struct PantallaAjustes: View {
                     Button("Agregar conexión") {
                         editando = Conexion(nombre: tx("Conexión %ld", ajustes.conexiones.count + 1), url: "srt://")
                     }
+                    // Con botón propio: si hay que escribir omt:// a mano, nadie lo encuentra.
+                    Button("Agregar OMT (vMix en la misma red)") {
+                        editando = Conexion(nombre: "OMT", url: "omt://Camara1")
+                    }
                 }
                 Section("Video") {
                     Picker("Resolución", selection: $ajustes.resolucion) {
@@ -292,6 +297,10 @@ struct PantallaAjustes: View {
                     VStack(alignment: .leading) {
                         Text("Calidad (bitrate): \(Int(ajustes.bitrateKbps)) kbps")
                         Slider(value: $ajustes.bitrateKbps, in: 500...12000, step: 250)
+                    }
+                    if ajustes.conexionActiva?.tipo == "OMT" {
+                        Text("Este control no cambia el OMT: su calidad se elige al editar la conexión.")
+                            .font(.footnote).foregroundColor(.secondary)
                     }
                 }
                 SeccionRetorno()
@@ -341,6 +350,56 @@ struct SeccionRetorno: View {
     }
 }
 
+/// En la cámara, al transmitir por OMT: luz de tally, cuántos lo reciben y cómo encontrarlo en vMix.
+struct PanelOmt: View {
+    let omt: VistaOmt
+
+    var body: some View {
+        VStack(spacing: 6) {
+            if omt.alAire || omt.enPrevio {
+                Text(omt.alAire ? tx("AL AIRE") : tx("PREVIO"))
+                    .font(.title2.bold()).padding(.horizontal, 18).padding(.vertical, 6)
+                    .background(omt.alAire ? Color.red : Color.green).cornerRadius(8)
+            }
+            Group {
+                if omt.receptores == 0 {
+                    Text(tx("OMT «%@»: búscalo en vMix: Add Input → OMT (misma red Wi-Fi)", omt.fuente))
+                } else {
+                    Text(omt.receptores == 1 ? tx("OMT «%@»: 1 receptor", omt.fuente) : tx("OMT «%@»: %ld receptores", omt.fuente, omt.receptores))
+                }
+                if omt.receptores == 0, let d = omt.direccionDirecta {
+                    Text(tx("Si no aparece, use la dirección directa: %@", d)).font(.caption)
+                }
+                if let p = omt.problema { Text(p).foregroundColor(.orange).font(.caption) }
+            }
+            .multilineTextAlignment(.center)
+        }
+        .font(.footnote.bold()).padding(8)
+        .background(.black.opacity(0.5)).cornerRadius(8)
+        .padding(.horizontal)
+    }
+}
+
+/// Editor de conexión, tipo OMT: qué es y con qué calidad sale.
+struct SeccionOmt: View {
+    @Binding var url: String
+
+    private var calidad: Binding<CalidadOmt> {
+        Binding(get: { ReglasOmt.calidad(url: url) }, set: { url = ReglasOmt.conCalidad(url: url, $0) })
+    }
+
+    var body: some View {
+        Text("OMT manda el video a vMix u OBS por la misma red Wi-Fi, casi sin retraso. Después de omt:// va el nombre con el que aparece, por ejemplo omt://Camara1. En vMix: Add Input → OMT.")
+            .font(.caption).foregroundColor(.secondary)
+        Picker("Calidad OMT", selection: calidad) {
+            ForEach(CalidadOmt.allCases) { Text($0.titulo).tag($0) }
+        }
+        Text(tx("Peso aproximado a 30 cuadros: %ld Mbps en 720p y %ld Mbps en 1080p. Use Wi-Fi de 5 GHz, cerca del router.",
+                calidad.wrappedValue.mbps.p720, calidad.wrappedValue.mbps.p1080))
+            .font(.caption).foregroundColor(.secondary)
+    }
+}
+
 struct EditorConexion: View {
     @State var conexion: Conexion
     var guardar: (Conexion) -> Void
@@ -350,7 +409,7 @@ struct EditorConexion: View {
         NavigationStack {
             Form {
                 TextField("Nombre", text: $conexion.nombre)
-                TextField("Dirección (rtmp://, rtmps:// o srt://)", text: $conexion.url)
+                TextField("Dirección (rtmp://, rtmps://, srt:// u omt://)", text: $conexion.url)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 if conexion.tipo.hasPrefix("RTMP") {
                     SecureField("Clave de transmisión (stream key)", text: $conexion.clave)
@@ -359,6 +418,7 @@ struct EditorConexion: View {
                     Text("Ejemplo SRT: srt://servidor:9000?streamid=camara1&latency=200&passphrase=clave123")
                         .font(.caption).foregroundColor(.secondary)
                 }
+                if conexion.tipo == "OMT" { SeccionOmt(url: $conexion.url) }
                 if let p = conexion.problema {
                     Text(p).foregroundColor(.orange).font(.footnote)
                 }
