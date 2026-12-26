@@ -74,7 +74,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tukansoftware.tubroadcast
         PRODUCT_NAME: TuBroadcast
-        MARKETING_VERSION: "1.0.4"
+        MARKETING_VERSION: "1.0.5"
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1"

@@ -7,6 +7,7 @@ struct PantallaCamara: View {
     @EnvironmentObject var gestor: GestorLicencia
     @EnvironmentObject var tienda: Tienda
     @EnvironmentObject var retorno: ReceptorRetorno
+    @StateObject private var red = VigilanteRed()
     @State private var verAjustes = false
     @State private var verPlanes = false
     @State private var vistaRetorno: VistaRetorno = .chica
@@ -15,6 +16,14 @@ struct PantallaCamara: View {
     private var limitesVista: Limites {
         motor.enVivo || motor.conectando ? motor.limitesActuales
             : gestor.limites(tipoConexion: ajustes.conexionActiva?.tipo ?? "RTMP")
+    }
+
+    /// Aviso de red con destino local. El de «Wi-Fi sin internet» se quita en vivo: ahí ya no hace falta.
+    private var avisoRed: AvisoRed? {
+        guard let estado = red.estado,
+              let a = AvisoRed.para(ajustes.conexionActiva, retorno: retorno.activo ? ajustes.retornoUrl : nil, red: estado),
+              !(a == .wifiSinInternet && motor.enVivo) else { return nil }
+        return a
     }
 
     /// El retorno se ve si está prendido, con imagen y el plan lo permite.
@@ -68,6 +77,11 @@ struct PantallaCamara: View {
                 if retorno.activo {
                     Label(retorno.textoEstado, systemImage: "headphones").font(.footnote.bold()).padding(6)
                         .background((retorno.estado == .conectado ? Color.green : Color.orange).opacity(0.75)).cornerRadius(6)
+                }
+                if let a = avisoRed {
+                    Label(a.texto, systemImage: a == .wifiSinInternet ? "wifi" : "wifi.exclamationmark").font(.footnote.bold()).padding(8)
+                        .background(a == .wifiSinInternet ? Color.black.opacity(0.5) : Color.orange.opacity(0.85)).cornerRadius(8)
+                        .padding(.horizontal)
                 }
                 if let o = motor.omt { PanelOmt(omt: o) }
                 if let n = motor.ndi { PanelNdi(ndi: n) }
@@ -124,6 +138,7 @@ struct PantallaCamara: View {
             retorno.aviso = nil
             motor.aviso = texto
         }
+        .task { await red.vigilar() }
         .task {
             await motor.prenderCamara(ajustes)
             Prueba.anotar("CARGO TuBroadcast nativa - pantalla de camara abierta (camara: \(motor.camaraLista ? "si" : "no hay en el simulador"))")

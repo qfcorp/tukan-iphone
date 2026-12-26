@@ -216,6 +216,16 @@ Cuando la app corre como anfitriona de las pruebas no arranca latidos, compras n
 
 ## Historial
 
+- 26 dic 2026: **TuBroadcast iPhone 1.0.5: imagen a la PC por un Wi-Fi sin internet** (equivale a «red-local-sin-internet» de Android).
+  - **iOS no falla como Android.** Experimento en la Mac de Actions (run 51916481995, código en el commit 32e91e1; dos redes, internet por la otra):
+    con la PC en la misma red del Wi-Fi, SRT Caller, RTMP y «.local» de HaishinKit 2.3.0 salieron por el Wi-Fi; lo que entra por TCP o UDP (como OMT y
+    SRT Listener) se contestó por el Wi-Fi. Es una Mac, no un iPhone: comparten el núcleo de red, pero falta probarlo en uno real, y NDI no se probó.
+  - Solo salió por la otra red si la PC está en **otra subred** del router (SRT Caller, RTMP y la respuesta por UDP de un Listener). Fijarlo al Wi-Fi
+    en SRT Caller y RTMP obligaría a bifurcar HaishinKit (el socket y la `NWConnection` son privados): no se hizo; la app avisa.
+  - `Sources/DestinoLocal.swift`: `DestinoLocal` (mismas reglas que Android), `EstadoRed`, `AvisoRed` (sin Wi-Fi, PC en otra red, Wi-Fi sin internet) y
+    `VigilanteRed` (cada 3 s). Sin avisos si hay cable, punto de acceso (`bridge100`) o VPN.
+  - La app esperaba en la portada a que la App Store contestara (planes): en un Wi-Fi sin internet podía tardar. Ahora la cámara abre sin esperar.
+  - Licencia: vale 72 horas sin contacto con el panel y el latido no bloquea nada. Pruebas: `Tests/PruebasRedLocal.swift`.
 - 26 dic 2026: **TuBroadcast iPhone 1.0.4: salida NDI®** (al lado de OMT, misma versión 1.0.4). NDI® is a registered trademark of Vizrt NDI AB (https://ndi.video).
   - Conexión `ndi://Camara1` (mismas reglas de nombre que OMT, ahora en `ReglasRed`). Siempre máximo 1280x720, como en Android. Botón «Agregar NDI®»
     en Ajustes. Módulo `ndi`; sin él: 720p, marca de agua y 5 minutos.
