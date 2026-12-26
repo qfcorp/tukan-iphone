@@ -147,6 +147,7 @@ final class Motor: ObservableObject {
                     aviso = tx("No se pudo preparar la conexión %@.", conexion.tipo)
                     return
                 }
+                guard turno == mio else { return }
                 sesion = s
                 var video = await s.stream.videoSettings
                 video.videoSize = tamano
@@ -167,6 +168,7 @@ final class Motor: ObservableObject {
                     }
                 }
             } catch {
+                guard turno == mio else { return }   // ya se paró a mano: «detener» hace la limpieza
                 aviso = tx("No se pudo conectar: %@", error.localizedDescription)
                 await detenerSesion()
             }
@@ -179,6 +181,7 @@ final class Motor: ObservableObject {
                                fps: Int, limites: Limites) {
         Task {
             await cierre?.value
+            guard turno == mio else { return }   // antes de cerrar nada: un pedido viejo no puede cortar al nuevo
             await cerrarOmt()   // por si se tocó «empezar» dos veces
             guard turno == mio else { return }
             limitesActuales = limites
