@@ -86,6 +86,31 @@ final class PruebasRedLocal: XCTestCase {
         }
     }
 
+    /// Las llamadas por Wi-Fi crean una interfaz «ipsec» que no es una VPN del usuario.
+    func testLlamadasPorWifiNoSonVpn() {
+        XCTAssertFalse(EstadoRed.esVpn("ipsec0", porTunel: false))
+        XCTAssertTrue(EstadoRed.esVpn("ipsec0", porTunel: true), "VPN IKEv2")
+        XCTAssertTrue(EstadoRed.esVpn("utun3", porTunel: false))
+    }
+
+    /// Cargando por USB en una computadora aparece un «cable» 169.254.x.x que no lleva a la PC de vMix.
+    func testCargandoPorUsbNoTapaLosAvisos() {
+        let usb = ("en2", "169.254.10.5")
+        XCTAssertEqual(AvisoRed.para(vmix, retorno: nil, red: red([usb])), .sinWifi)
+        XCTAssertEqual(AvisoRed.para(vmix, retorno: nil, red: red([("en0", "192.168.1.2"), usb])), .otraRed)
+        XCTAssertEqual(AvisoRed.para(vmix, retorno: nil, red: red([("en0", "192.168.88.2"), usb])), .wifiSinInternet)
+        XCTAssertNil(AvisoRed.para(srt("srt://169.254.10.9:9000"), retorno: nil, red: red([usb])), "PC por cable directo")
+        XCTAssertNil(AvisoRed.para(srt("omt://Camara1"), retorno: nil, red: red([usb])), "OMT por cable directo")
+    }
+
+    func testWifiSoloIPv6NoPideWifi() {
+        var e = red([])
+        e.wifiConectado = true
+        for u in ["srt://[fd00::5]:9000", "omt://Camara1", "srt://PC-VMIX.local:9000"] {
+            XCTAssertNil(AvisoRed.para(srt(u), retorno: nil, red: e), u)
+        }
+    }
+
     /// Lectura de verdad: el simulador ve las redes de la Mac.
     func testLeeLasRedesDelEquipo() throws {
         let e = EstadoRed.leer(wifi: [], porDatos: false)

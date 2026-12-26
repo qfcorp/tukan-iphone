@@ -78,20 +78,30 @@ struct EstadoRed: Equatable {
         var ip: UInt32
         var mascara: UInt32
         func alcanza(_ otra: UInt32) -> Bool { ip & mascara == otra & mascara }
+        /// 169.254.x.x: se la puso sola, sin router (por ejemplo, el iPhone cargando por USB en una computadora).
+        var automatica: Bool { EstadoRed.automatica(ip) }
     }
     /// Redes donde puede estar la PC: Wi-Fi, adaptador de cable o punto de acceso del iPhone.
     var redes: [Red] = []
     /// Interfaces que son Wi-Fi.
     var wifi: Set<String> = []
     var vpn = false
+    /// Hay Wi-Fi, aunque sea solo con IPv6 (`redes` guarda las IPv4).
+    var wifiConectado = false
     /// true si el internet del iPhone sale por los datos móviles.
     var porDatos = false
 
     /// Wi-Fi conectado y nada más: con cable, punto de acceso o VPN no se supone nada.
     var soloWifi: Bool { !vpn && !redes.isEmpty && redes.allSatisfy { wifi.contains($0.nombre) } }
 
-    static func leer(wifi: Set<String>, porDatos: Bool) -> EstadoRed {
-        var e = EstadoRed(wifi: wifi, porDatos: porDatos)
+    static func automatica(_ ip: UInt32) -> Bool { ip >> 16 == 0xA9FE }
+
+    /// Una interfaz punto a punto es una VPN, menos las «ipsec» que iOS crea solo para las llamadas
+    /// por Wi-Fi o VoLTE: esas cuentan solo si el internet del iPhone sale por un túnel.
+    static func esVpn(_ nombre: String, porTunel: Bool) -> Bool { porTunel || !nombre.hasPrefix("ipsec") }
+
+    static func leer(wifi: Set<String>, wifiConectado: Bool = false, porDatos: Bool, porTunel: Bool = false) -> EstadoRed {
+        var e = EstadoRed(wifi: wifi, wifiConectado: wifiConectado, porDatos: porDatos)
         var lista: UnsafeMutablePointer<ifaddrs>?
         guard getifaddrs(&lista) == 0 else { return e }
         defer { freeifaddrs(lista) }
@@ -104,7 +114,10 @@ struct EstadoRed: Equatable {
                   banderas & IFF_UP != 0, banderas & IFF_LOOPBACK == 0 else { continue }
             let nombre = String(cString: i.ifa_name)
             if nombre.hasPrefix("pdp_ip") { continue }   // datos móviles
-            if banderas & IFF_POINTOPOINT != 0 { e.vpn = true; continue }
+            if banderas & IFF_POINTOPOINT != 0 {
+                if esVpn(nombre, porTunel: porTunel) { e.vpn = true }
+                continue
+            }
             guard let mascara = i.ifa_netmask else { continue }
             e.redes.append(Red(nombre: nombre, ip: numero(dir), mascara: numero(mascara)))
         }
@@ -125,12 +138,17 @@ enum AvisoRed: Equatable {
         let conexiones = conexion.map { [$0] } ?? []
         let hayLocal = conexiones.contains { DestinoLocal.esLocal($0) } || (retorno.map { DestinoLocal.esLocal(retorno: $0) } ?? false)
         guard hayLocal, !red.vpn else { return nil }
-        if red.redes.isEmpty { return .sinWifi }
-        guard red.porDatos, red.soloWifi else { return nil }
-        // Con los datos prendidos, iOS manda por ellos lo que no es de la red del Wi-Fi.
         let ips = (conexiones.map(\.url) + [retorno].compactMap { $0 })
             .filter { !DestinoLocal.esListener($0) }.map { DestinoLocal.host($0) }
             .filter { DestinoLocal.esLocal(host: $0) }.compactMap { DestinoLocal.ipv4($0) }
+        // Un cable con dirección automática no lleva a una PC que tiene la IP del router.
+        var red = red
+        if !ips.isEmpty, !ips.contains(where: EstadoRed.automatica) {
+            red.redes = red.redes.filter { !$0.automatica || red.wifi.contains($0.nombre) }
+        }
+        if red.redes.isEmpty { return red.wifiConectado ? nil : .sinWifi }
+        guard red.porDatos, red.soloWifi else { return nil }
+        // Con los datos prendidos, iOS manda por ellos lo que no es de la red del Wi-Fi.
         if ips.contains(where: { ip in !red.redes.contains { $0.alcanza(ip) } }) { return .otraRed }
         return DestinoLocal.todoLocal(conexiones, retorno: retorno) ? .wifiSinInternet : nil
     }
@@ -159,9 +177,12 @@ final class VigilanteRed: ObservableObject {
         while !Task.isCancelled {
             try? await Task.sleep(nanoseconds: estado == nil ? 1_000_000_000 : 3_000_000_000)
             let camino = internet.currentPath
+            let porWifi = wifi.currentPath
             let nuevo = EstadoRed.leer(
-                wifi: Set(wifi.currentPath.availableInterfaces.filter { $0.type == .wifi }.map(\.name)),
-                porDatos: camino.status == .satisfied && camino.usesInterfaceType(.cellular) && !camino.usesInterfaceType(.wifi))
+                wifi: Set(porWifi.availableInterfaces.filter { $0.type == .wifi }.map(\.name)),
+                wifiConectado: porWifi.status == .satisfied,
+                porDatos: camino.status == .satisfied && camino.usesInterfaceType(.cellular) && !camino.usesInterfaceType(.wifi),
+                porTunel: camino.usesInterfaceType(.other))
             if nuevo != estado { estado = nuevo }
         }
     }
