@@ -1,10 +1,11 @@
 {
   "tubroadcast": {
     "estado": "enviada",
-    "fecha": "2026-12-26 07:10 UTC",
-    "version_id": "c3fdd993-036e-4753-807a-d839eeb0cfea",
-    "envio_id": "c4e3fd7f-28f9-4e50-9f03-a36be208a773",
-    "apple": "WAITING_FOR_REVIEW"
+    "fecha": "2026-12-27 05:49 UTC",
+    "version_id": "5ce287d7-0922-4f34-8f8b-2ac78b21af1f",
+    "envio_id": "cf6525ed-bd5e-4c29-a112-cc0fcf6ac6c8",
+    "version": "1.0.5",
+    "version_aprobada": null
   },
   "envivo": {
     "estado": "aprobada",
