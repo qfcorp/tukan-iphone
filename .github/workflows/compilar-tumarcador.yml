@@ -1,0 +1,41 @@
+name: Compilar y probar TuMarcador (iPhone)
+
+# El código está en qfcorp/tumarcador (privado). Aquí solo está la orden de compilar, porque en este repositorio
+# PÚBLICO los minutos de Mac son gratis. TUMARCADOR_LLAVE solo puede LEER ese repositorio.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rama: { description: "Rama de qfcorp/tumarcador", required: true, default: "main" }
+  push:
+    branches: ["claude/project-thread-vbq7hg"]
+    paths: [".github/workflows/compilar-tumarcador.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar-tumarcador
+  cancel-in-progress: true
+
+jobs:
+  probar:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: qfcorp/tumarcador
+          ref: ${{ inputs.rama || github.ref_name }}
+          ssh-key: ${{ secrets.TUMARCADOR_LLAVE }}
+          persist-credentials: false
+      - name: Xcode más nuevo y programas
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)/Contents/Developer"; xcodebuild -version
+          brew install -q xcodegen mediamtx ffmpeg > /dev/null 2>&1; which xcodegen mediamtx ffmpeg
+      - name: Compilar y probar
+        run: bash ios/probar.sh
+      - name: Guardar fotos y resultados (1 día)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: prueba-tumarcador, path: ios/construir/resultados/, retention-days: 1, if-no-files-found: ignore }
