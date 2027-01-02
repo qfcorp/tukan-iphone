@@ -31,6 +31,8 @@ sys.path.insert(0, DIR)
 REPO = os.path.dirname(DIR)
 
 BUNDLE = "com.tukansoftware.tubroadcast"
+GRUPO = "TuBroadcast"
+OTRA = None   # suscripciones de otra app (publicacion/suscripciones/<app>.json), ver usar_lista
 LOCALE = "es-MX"
 AVISOS_URL = "https://panel.tukanec.com/tubroadcast_api.php?a=apple_notificacion"
 AVISOS_POR_APP = {"com.tukanec.envivo": "https://juego.tukanec.com/api/apple/notificacion"}
@@ -87,8 +89,21 @@ def nombre_corto(nombre, maximo=30):
     return n.replace("Pase de 24 horas", "Pase 24 horas").replace(" mensual", " mes").replace(" anual", " año")[:maximo]
 
 
+def usar_lista(app):
+    """(2 ene 2027) Suscripciones de otra app, p. ej. TuMarcador: publicacion/suscripciones/<app>.json con
+    {bundle, grupo, avisos (o null), nota_revisor, suscripciones: [{id, periodo, precio, nivel, nombre, descripcion}]}."""
+    global BUNDLE, GRUPO, AVISOS_URL, NOTA_REVISOR, OTRA
+    OTRA = json.load(open(os.path.join(REPO, "publicacion", "suscripciones", app + ".json"), encoding="utf-8"))
+    BUNDLE, GRUPO, AVISOS_URL, NOTA_REVISOR = OTRA["bundle"], OTRA["grupo"], OTRA.get("avisos"), OTRA["nota_revisor"]
+    for s in OTRA["suscripciones"]:
+        assert s["periodo"] in ("ONE_MONTH", "ONE_YEAR") and s["precio"] > 0, s
+        assert len(s["nombre"]) <= 30 and len(s["descripcion"]) <= 45, "texto muy largo: " + s["id"]
+
+
 def productos():
     """Lee el .storekit: devuelve (suscripciones, consumibles) como listas de dicts simples."""
+    if OTRA:
+        return OTRA["suscripciones"], []
     d = json.load(open(STOREKIT, encoding="utf-8"))
     subs = []
     for g in d["subscriptionGroups"]:
@@ -131,7 +146,7 @@ def todos(pedir, ok, ruta):
 def correr(solo=None):
     """solo = productId: hace solo esa suscripción (sin los pases); para probar un cambio antes de aplicarlo a todas."""
     from asc import error_corto, pedir
-    from publicar_app_store import app_id
+    from publicar_app_store import app_id, poner_paises
 
     def ok(st, r, que):
         if st not in (200, 201, 204):
@@ -139,19 +154,21 @@ def correr(solo=None):
         return r
 
     aid = app_id(BUNDLE)
-    print("App TuBroadcast:", aid)
+    print("App %s:" % GRUPO, aid)
 
-    # Países donde está la app (sin la UE ni China)
+    # Países donde está la app (sin la UE ni China); si es nueva, aquí se ponen
+    print(poner_paises(aid))
     r = ok(*pedir("GET", "/v1/apps/%s/appAvailabilityV2" % aid), "leer disponibilidad")
     ta, inc = todos(pedir, ok, "/v2/appAvailabilities/%s/territoryAvailabilities?include=territory&limit=200" % r["data"]["id"])
     paises = sorted({t["relationships"]["territory"]["data"]["id"] for t in ta if t["attributes"].get("available")})
     print("Países de la app:", len(paises))
 
     # Avisos del servidor (V2) al Panel Tukán Central
-    ok(*pedir("PATCH", "/v1/apps/" + aid, {"data": {"type": "apps", "id": aid, "attributes": {
-        "subscriptionStatusUrl": AVISOS_URL, "subscriptionStatusUrlVersion": "V2",
-        "subscriptionStatusUrlForSandbox": AVISOS_URL, "subscriptionStatusUrlVersionForSandbox": "V2"}}}), "poner avisos V2")
-    print("Avisos V2 →", AVISOS_URL)
+    if AVISOS_URL:
+        ok(*pedir("PATCH", "/v1/apps/" + aid, {"data": {"type": "apps", "id": aid, "attributes": {
+            "subscriptionStatusUrl": AVISOS_URL, "subscriptionStatusUrlVersion": "V2",
+            "subscriptionStatusUrlForSandbox": AVISOS_URL, "subscriptionStatusUrlVersionForSandbox": "V2"}}}), "poner avisos V2")
+        print("Avisos V2 →", AVISOS_URL)
 
     subs, cons = productos()
     if solo:
@@ -163,13 +180,13 @@ def correr(solo=None):
 
     # Grupo de suscripción
     grupos, _ = todos(pedir, ok, "/v1/apps/%s/subscriptionGroups?limit=50" % aid)
-    grupo = next((g for g in grupos if g["attributes"]["referenceName"] == "TuBroadcast"), None)
+    grupo = next((g for g in grupos if g["attributes"]["referenceName"] == GRUPO), None)
     if not grupo:
         grupo = ok(*pedir("POST", "/v1/subscriptionGroups", {"data": {"type": "subscriptionGroups",
-                    "attributes": {"referenceName": "TuBroadcast"},
+                    "attributes": {"referenceName": GRUPO},
                     "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}}), "crear grupo")["data"]
         ok(*pedir("POST", "/v1/subscriptionGroupLocalizations", {"data": {"type": "subscriptionGroupLocalizations",
-            "attributes": {"locale": LOCALE, "name": "TuBroadcast"},
+            "attributes": {"locale": LOCALE, "name": GRUPO},
             "relationships": {"subscriptionGroup": {"data": {"type": "subscriptionGroups", "id": grupo["id"]}}}}}), "nombre del grupo")
         print("Grupo creado:", grupo["id"])
     gid = grupo["id"]
@@ -295,7 +312,7 @@ def correr(solo=None):
            "precio " + c["id"])
         print("  %-28s US$%s (los demás países, por equivalencia de Apple)" % (c["id"], pp[1]))
 
-    print("\nLISTO: 16 suscripciones y 4 pases en App Store Connect (estado real: ver el diagnóstico).")
+    print("\nLISTO: %d suscripciones y %d pases en App Store Connect." % (len(subs), len(cons)))
 
 
 def subir_capturas(carpeta):
@@ -312,16 +329,15 @@ def subir_capturas(carpeta):
 
     aid = app_id(BUNDLE)
     grupos, _ = todos(pedir, ok, "/v1/apps/%s/subscriptionGroups?limit=50" % aid)
-    gid = next(g["id"] for g in grupos if g["attributes"]["referenceName"] == "TuBroadcast")
+    gid = next(g["id"] for g in grupos if g["attributes"]["referenceName"] == GRUPO)
     compras = [("subscriptions", s["id"], s["attributes"]["productId"])
                for s in todos(pedir, ok, "/v1/subscriptionGroups/%s/subscriptions?limit=50" % gid)[0]]
     compras += [("inAppPurchases", i["id"], i["attributes"]["productId"])
                 for i in todos(pedir, ok, "/v1/apps/%s/inAppPurchasesV2?limit=200" % aid)[0]
-                if i["attributes"]["productId"].startswith("tubroadcast.")]
+                if i["attributes"]["productId"].startswith("tubroadcast.") and not OTRA]
     hechas = 0
     for tipo, cid, pid in sorted(compras, key=lambda c: c[2]):
-        n = int(pid.split(".")[2])
-        ruta = os.path.join(carpeta, "planes_%02d.png" % n)
+        ruta = os.path.join(carpeta, pid + ".png") if OTRA else os.path.join(carpeta, "planes_%02d.png" % int(pid.split(".")[2]))
         contenido = open(ruta, "rb").read()
         md5 = hashlib.md5(contenido).hexdigest()
         if tipo == "subscriptions":
@@ -715,5 +731,14 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["lista"]:
         # python3 herramientas/crear_compras.py lista <bundle> <lista.json> [carpeta_capturas]
         crear_desde_lista(sys.argv[2], sys.argv[3], sys.argv[4] if len(sys.argv) > 4 else None)
+    elif sys.argv[1:2] == ["suscripciones"]:
+        # python3 herramientas/crear_compras.py suscripciones <app> [capturas]
+        usar_lista(sys.argv[2])
+        if sys.argv[3:] == ["capturas"]:
+            subir_capturas(os.path.join(REPO, "publicacion", "capturas", sys.argv[2], "revision"))
+        elif sys.argv[3:] == ["probar"]:
+            print(GRUPO, BUNDLE, productos())
+        else:
+            correr()
     else:
         correr()
