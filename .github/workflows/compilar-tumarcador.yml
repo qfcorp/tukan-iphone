@@ -39,3 +39,23 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with: { name: prueba-tumarcador, path: ios/construir/resultados/, retention-days: 1, if-no-files-found: ignore }
+
+  # Las capturas de la tienda (una cancha dibujada) sí van en este repositorio: son las que se ven en la App Store.
+  capturas:
+    needs: probar
+    if: always() && github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: prueba-tumarcador, path: /tmp/r }
+      - name: Guardar las capturas
+        run: |
+          [ -d /tmp/r/tienda ] || { echo "Esta vez no hubo capturas."; exit 0; }
+          D=publicacion/capturas/tumarcador; rm -rf "$D"; mkdir -p "$D"; cp -r /tmp/r/tienda/. "$D/"
+          mkdir -p "$D/revision"; mv "$D/revision.png" "$D/revision/tumarcador_completo.png" || true   # la que pide Apple para la suscripción
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publicacion; git diff --cached --quiet && { echo "Sin cambios."; exit 0; }
+          git commit -qm "TuMarcador: capturas para la App Store"; git pull -q --rebase; git push -q
