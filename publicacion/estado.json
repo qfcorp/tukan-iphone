@@ -169,5 +169,8 @@
   },
   "tuinmobiliaria": {
     "pendiente": "en espera: falta crear el App ID y la app en App Store Connect, unir la rama claude/project-thread-g1fbu1 de qfcorp/tuinmobiliaria y actualizar el servidor, correr clave_revisor.sh y grabar el video del revisor"
+  },
+  "tumarcador": {
+    "error": "compras que no se pudieron enviar con la version: tumarcador_completo (2027-01-02 05:02 UTC)"
   }
 }
