@@ -58,6 +58,10 @@
      grabación, NDI, HEVC y bitrate adaptable. La cámara real solo se puede probar en un iPhone (TestFlight).
 7. ⏳ Actualizar manuales y presentaciones de cada programa con «Disponible en iPhone».
 
+## TuMarcador (2 ene 2027): enviada a revisión de Apple
+- App 6855332037, `com.tukansoftware.tumarcador`, versión 0.2.0 (2), suscripción `tumarcador_completo` de US$10 al mes. El código es privado (qfcorp/tumarcador); aquí van los workflows `compilar-tumarcador.yml` y `subir-tumarcador.yml`, la ficha y las capturas.
+- Primera suscripción de una app: Apple no deja enviarla por programa (FIRST_SUBSCRIPTION_MUST_BE_SUBMITTED_ON_VERSION). En la web: Suscripciones, grupo, «Añadir a revisión»; luego la suscripción y luego la versión, las tres al mismo borrador; «Enviar a revisión».
+
 ## Crecimiento y marketing en la App Store (29 nov 2026)
 
 Módulo para **todas** las apps: `herramientas/marketing_app_store.py` + `.github/workflows/marketing-app-store.yml`

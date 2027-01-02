@@ -1,0 +1,16 @@
+{
+  "bundle": "com.tukansoftware.tumarcador",
+  "grupo": "TuMarcador",
+  "avisos": null,
+  "nota_revisor": "Unlocks the Complete plan: instant replay, recording, 1080p, second phone as scoreboard remote, sponsor line, up to 3 destinations and no watermark. Sold only with Apple In-App Purchase. Path: home screen > card 'Plan Completo' > 'Suscribirme'. Restore: 'Ya lo compré' on the same card.",
+  "suscripciones": [
+    {
+      "id": "tumarcador_completo",
+      "periodo": "ONE_MONTH",
+      "precio": 10.0,
+      "nivel": 1,
+      "nombre": "Plan Completo",
+      "descripcion": "Repeticiones, grabación, 1080p y 3 redes"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+name: Compilar y probar TuMarcador (iPhone)
+
+# El código está en qfcorp/tumarcador (privado). Aquí solo está la orden de compilar, porque en este repositorio
+# PÚBLICO los minutos de Mac son gratis. TUMARCADOR_LLAVE solo puede LEER ese repositorio.
+
+on:
+  workflow_dispatch:
+    inputs:
+      rama: { description: "Rama de qfcorp/tumarcador", required: true, default: "main" }
+  push:
+    branches: ["claude/project-thread-vbq7hg"]
+    paths: [".github/workflows/compilar-tumarcador.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compilar-tumarcador
+  cancel-in-progress: true
+
+jobs:
+  probar:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: qfcorp/tumarcador
+          ref: ${{ inputs.rama || github.ref_name }}
+          ssh-key: ${{ secrets.TUMARCADOR_LLAVE }}
+          persist-credentials: false
+      - name: Xcode más nuevo y programas
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)/Contents/Developer"; xcodebuild -version
+          brew install -q xcodegen mediamtx ffmpeg > /dev/null 2>&1; which xcodegen mediamtx ffmpeg
+      - name: Compilar y probar
+        run: bash ios/probar.sh
+      - name: Guardar fotos y resultados (1 día)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: prueba-tumarcador, path: ios/construir/resultados/, retention-days: 1, if-no-files-found: ignore }
+
+  # Las capturas de la tienda (una cancha dibujada) sí van en este repositorio: son las que se ven en la App Store.
+  capturas:
+    needs: probar
+    if: always() && github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: prueba-tumarcador, path: /tmp/r }
+      - name: Guardar las capturas
+        run: |
+          [ -d /tmp/r/tienda ] || { echo "Esta vez no hubo capturas."; exit 0; }
+          D=publicacion/capturas/tumarcador; rm -rf "$D"; mkdir -p "$D"; cp -r /tmp/r/tienda/. "$D/"
+          mkdir -p "$D/revision"; mv "$D/revision.png" "$D/revision/tumarcador_completo.png" || true   # la que pide Apple para la suscripción
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add publicacion; git diff --cached --quiet && { echo "Sin cambios."; exit 0; }
+          git commit -qm "TuMarcador: capturas para la App Store"; git pull -q --rebase; git push -q

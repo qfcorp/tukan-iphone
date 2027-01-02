@@ -34,6 +34,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUB = os.path.join(RAIZ, "publicacion")
 IDIOMA = "es-MX"
 TIPO_CAPTURA = "APP_IPHONE_67"   # pantallas de 6.7" y 6.9"
+TIPO_IPAD = "APP_IPAD_PRO_3GEN_129"   # pantallas de 12.9" y 13"
 COPYRIGHT = "2026 QFCORP S.A.S."
 UE = {"AUT", "BEL", "BGR", "HRV", "CYP", "CZE", "DNK", "EST", "FIN", "FRA", "DEU", "GRC",
       "HUN", "IRL", "ITA", "LVA", "LTU", "LUX", "MLT", "NLD", "POL", "PRT", "ROU", "SVK",
@@ -380,12 +381,20 @@ def poner_version(v, version, f):
 
 
 def poner_capturas(loc_id, app):
-    archivos = sorted(glob.glob(os.path.join(PUB, "capturas", app, "*.png")))[:10]
+    """iPhone: publicacion/capturas/<app>/*.png. Si la app tambien es para iPad: publicacion/capturas/<app>/ipad/*.png."""
+    texto = poner_grupo_capturas(loc_id, app, TIPO_CAPTURA, "")
+    if glob.glob(os.path.join(PUB, "capturas", app, "ipad", "*.png")):
+        texto += " + iPad: " + poner_grupo_capturas(loc_id, app, TIPO_IPAD, "ipad")
+    return texto
+
+
+def poner_grupo_capturas(loc_id, app, tipo, carpeta):
+    archivos = sorted(glob.glob(os.path.join(PUB, "capturas", app, carpeta, "*.png")))[:10]
     if not archivos:
         raise NoLista("no tiene capturas (publicacion/capturas/%s)" % app)
     st, r = pedir("GET", "/v1/appStoreVersionLocalizations/%s/appScreenshotSets?include=appScreenshots" % loc_id)
     ok(st, r, "leer capturas")
-    conjunto = next((s for s in r["data"] if s["attributes"]["screenshotDisplayType"] == TIPO_CAPTURA), None)
+    conjunto = next((s for s in r["data"] if s["attributes"]["screenshotDisplayType"] == tipo), None)
     if conjunto:
         ids = [d["id"] for d in conjunto["relationships"]["appScreenshots"].get("data", [])]
         sumas = {i["id"]: i["attributes"].get("sourceFileChecksum") for i in r.get("included", [])
@@ -398,7 +407,7 @@ def poner_capturas(loc_id, app):
         cid = conjunto["id"]
     else:
         r = ok(*pedir("POST", "/v1/appScreenshotSets", {"data": {
-            "type": "appScreenshotSets", "attributes": {"screenshotDisplayType": TIPO_CAPTURA},
+            "type": "appScreenshotSets", "attributes": {"screenshotDisplayType": tipo},
             "relationships": {"appStoreVersionLocalization": {"data": {
                 "type": "appStoreVersionLocalizations", "id": loc_id}}}}}), "crear grupo de capturas")
         cid = r["data"]["id"]
